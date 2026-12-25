@@ -10,6 +10,12 @@
   const FILL = [[.3, 3.6], [4.1, 7], [7.4, 14.05]];
   const SAY = [t => t < 2.6 ? 'Writing' : t < 3.6 ? 'Sending' : 'Sent', t => t < 3.6 ? 'Waiting' : t < 4.1 ? 'Getting ready' : t < 7 ? Math.round((t - 4.1) / 2.9 * 100) + '% printed' : 'Printed',
     t => t < 7.4 ? 'Waiting' : t < 9.6 ? 'Packing' : t < 10.3 ? 'Loading' : t < 11.6 ? 'On the way' : t < 12.8 ? 'Arriving' : t < 14.05 ? 'Unboxing' : 'Delivered'];
+  // Each box fills its own way: a chat bubble slides in, print layers stack up, a truck drives across
+  const LAY = 14, fill = (e, i, f) => {
+    if (i !== 1) { e.style.transform = `translateX(${(f - 1) * 101}%)`; return; }
+    const n = Math.ceil(f * LAY), x = f * LAY % 1;
+    e.style.transform = `translateY(${(1 - n / LAY) * 101}%)`; e.firstChild.style.transform = `translateX(${(n % 2 ? x : 1 - x) * 86}%)`;
+  };
   const cl = v => Math.min(1, Math.max(0, v)), at = (t, a, b) => cl((t - a) / (b - a)), ease = v => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * v;
   const pop = v => v <= 0 ? 0 : v >= 1 ? 1 : 1 - Math.exp(-6 * v) * Math.cos(9 * v) * (1 - v), arc = v => Math.sin(v * Math.PI);
   let pic, k = 1, cam = 0, wide = W, fine = weak ? 1 : lite ? 1.5 : 2, t = calm ? 14.3 : 0, held = false;
@@ -90,7 +96,7 @@
     if (c > 0 && c < 1) for (let i = 0; i < 22; i++) { const q = (i * 137.5 % 100) / 100 - .5, s = c * 1.6; stand(DOOR + q * 330 * s, step - 190 - (190 + i % 5 * 34) * s + 250 * s * s, 1, 1, i * 40 + s * 420, cl((1 - c) * 3)); g.fillStyle = bits[i % 5]; g.fillRect(-5, -3, i % 3 ? 10 : 16, 6); }
     legs.forEach((l, i) => {
       const f = at(t, ...FILL[i]).toFixed(3), say = SAY[i](t), on = t >= MARK[i] && t < MARK[i + 1];
-      if (l.f !== f) { l.f = f; l.firstChild.style.transform = `translateX(${(f - 1) * 100}%)`; l.classList.toggle('full', f >= 1); }
+      if (l.f !== f) { l.f = f; fill(l.firstChild, i, +f); l.firstChild.classList.toggle('off', !+f); l.classList.toggle('full', f >= 1); }
       if (l.say !== say) l.children[2].textContent = l.say = say;
       if (l.on !== on) { l.on = on; l.classList.toggle('on', on); if (on) $('legSay').textContent = l.lastChild.textContent; }
     });

@@ -202,11 +202,6 @@ store.then(d => {
 }, () => {});
 
 /* 3D cart: one full turn through 16 rendered views, on hover, on tap and once after the page opens */
-const spin = box => { if (calm) return; const i = box?.querySelector('.i3>i'); if (!i || i.getAnimations().length) return; i.animate([{ transform: 'none' }, { transform: 'translateX(-100%)' }], { duration: 900, easing: 'steps(16)' }); };
-document.querySelectorAll('.bag').forEach(b => {
-  ['pointerenter', 'click', 'focus'].forEach(n => b.addEventListener(n, () => spin(b)));
-  (window.opened || Promise.resolve()).then(() => setTimeout(() => spin(b), 700));
-});
 
 /* Bottom bar on phones: a small nozzle travels to the page you are on, drawing its line as it goes */
 {
@@ -245,7 +240,7 @@ document.querySelectorAll('[data-count]').forEach(n => {
   let was = n.textContent;
   new MutationObserver(() => {
     if (n.textContent === was) return; was = n.textContent;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) spin(n.parentElement), n.parentElement.querySelector('.i3').animate([{ transform: 'none' }, { transform: 'translateY(-9px) rotate(-14deg)', offset: .35 }, { transform: 'translateY(2px) rotate(5deg)', offset: .7 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) n.parentElement.querySelector('.i3').animate([{ transform: 'none' }, { transform: 'translateY(-7px)', offset: .35 }, { transform: 'translateY(2px)', offset: .7 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
   }).observe(n, { childList: true, characterData: true, subtree: true });
 });
 
