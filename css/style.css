@@ -104,7 +104,7 @@ a,button{touch-action:manipulation}
 .floor{background:var(--blue);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,350px);padding-right:var(--pad);gap:clamp(12px,2vw,32px)}
 .stage{position:relative;height:clamp(440px,64svh,720px);overflow:hidden;user-select:none;-webkit-user-select:none;contain:strict}
 .word{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .4s}.laid .word{opacity:1}
-.word svg{position:absolute;left:4%;bottom:0;width:92%;height:calc(100% - 60px);overflow:visible;max-width:none}
+.word svg{position:absolute;left:4%;bottom:0;width:92%;height:calc(100% - 104px);overflow:visible;max-width:none}
 .word text{font:700 100px "Anek Tamil",sans-serif}
 .outline{fill:none;stroke:#7f97f5}.outline *{vector-effect:non-scaling-stroke;stroke-width:1px}
 .solid{position:absolute;inset:0;fill:#5673ec;will-change:transform}
@@ -241,25 +241,40 @@ a,button{touch-action:manipulation}
 /* studio */
 .studio{background:var(--pale);padding:calc(var(--gap)*.8) var(--pad) 40px}
 #shop{padding-bottom:clamp(28px,3vw,44px)}#status:empty{display:none}
-.stabs{display:flex;gap:4px;overflow:auto hidden;scrollbar-width:none;margin-bottom:12px}
-.stabs button{background:#fff}
-/* Lit option: a nozzle runs across and prints it, lifts off, and the finished piece gives a small push */
+.stabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.stabs button{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:12px;min-height:84px;padding:8px 10px;background:#fff;line-height:1.2;text-align:left}.stabs button>*{pointer-events:none}
+.stabs em{font-style:normal}
+.mo5{display:block;flex:none;width:58px;height:58px;background:url(../assets/ui/make.webp?1) 0 0/500% 100% no-repeat}
+.mo5-logo{background-position:25% 0}.mo5-stand{background-position:50% 0}.mo5-batch{background-position:75% 0}.mo5-rack{background-position:100% 0}
+@media(max-width:860px){.stabs{gap:5px}.stabs button{flex-direction:column;gap:3px;min-height:82px;padding:7px 2px 6px;font-size:14px;text-align:center}.stabs em{display:none}.stabs span{display:block}.stabs span::first-letter{text-transform:uppercase}.stabs .mo5{width:46px;height:46px}}
+@media(max-width:339px){.stabs button{font-size:13px}.stabs .mo5{width:40px;height:40px}}
+/* First sight: the nozzle runs along the row, each picture is printed as it passes and then lands with a bounce */
 .pen{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none}.pen svg{position:absolute;left:-8px;top:0;width:16px;height:31px;max-width:none}
-.stabs .look{position:relative;isolation:isolate;overflow:hidden;animation:lookPush 2.05s both}
-.stabs .look::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:3px;background:linear-gradient(#ffd9bd calc(100% - 5px),#f0782a 0);transform-origin:0 50%;animation:look 2.05s linear both}
-.stabs .pen{animation:lookPen 2.05s linear both}
-@keyframes look{0%,6%{transform:scaleX(0)}50%,82%{transform:none;opacity:1}100%{transform:none;opacity:0}}
-@keyframes lookPen{0%{transform:translate(0,-34px)}6%{transform:none}50%{transform:translateX(100%)}58%,100%{transform:translate(100%,-34px)}}
-@keyframes lookPush{0%,54%,78%,100%{transform:none}64%{transform:scale(1.05)}}
+.sider>.pen{z-index:3;animation:penRun 1.45s linear both}.sider>.pen svg{left:-15px;top:-4px;width:30px;height:59px}
+.stabs.print button{animation:cardUp .5s cubic-bezier(.3,1.5,.5,1) both}.stabs.print .mo5{animation:mkPrint .27s linear both,mkLand .45s cubic-bezier(.3,1.7,.5,1) both}
+.stabs.print button:nth-child(1){animation-delay:.17s}.stabs.print button:nth-child(2){animation-delay:.42s}.stabs.print button:nth-child(3){animation-delay:.67s}.stabs.print button:nth-child(4){animation-delay:.92s}.stabs.print button:nth-child(5){animation-delay:1.17s}
+.stabs.print button:nth-child(1) .mo5{animation-delay:.02s,.27s}.stabs.print button:nth-child(2) .mo5{animation-delay:.27s,.52s}.stabs.print button:nth-child(3) .mo5{animation-delay:.52s,.77s}.stabs.print button:nth-child(4) .mo5{animation-delay:.77s,1.02s}.stabs.print button:nth-child(5) .mo5{animation-delay:1.02s,1.27s}
+@keyframes penRun{0%{transform:none}86%{transform:translateX(100%);opacity:1}100%{transform:translate(100%,-60px);opacity:0}}
+@keyframes mkPrint{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20%)}}
+@keyframes mkLand{0%{transform:none}40%{transform:translateY(-12px) scale(1.22)}100%{transform:none}}
+@keyframes cardUp{0%,100%{transform:none}45%{transform:translateY(-5px)}}
+/* In turn: the option fills like a print while its picture jumps out of it and swings */
+.stabs .look{z-index:2}
+.stabs .look::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:3px;background:linear-gradient(#f0782a 0 5px,#ffd9bd 5px);transform-origin:0 100%;animation:look 1.45s cubic-bezier(.4,0,.3,1) both}
+.stabs .look .mo5{animation:mkJump 1.45s cubic-bezier(.3,.6,.4,1) both}
+@keyframes look{0%{transform:scaleY(0)}30%,80%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@keyframes mkJump{0%{transform:none}10%{transform:translateY(3px) scale(1.08,.88)}32%{transform:translateY(-13px) scale(1.32) rotate(-9deg)}50%{transform:translateY(-13px) scale(1.32) rotate(8deg)}66%{transform:translateY(-12px) scale(1.3) rotate(-3deg)}84%{transform:translateY(1px) scale(1.06,.93)}100%{transform:none}}
 /* Bar to the next maker: the nozzle lays its orange line, and the arrow at the end goes when it gets there */
 .nextup{position:relative;display:flex;align-items:center;width:100%;min-height:68px;padding:10px 84px 14px clamp(16px,2.4vw,32px);border:0;background:var(--ink);color:#fff;font-size:18px;text-align:left;overflow:hidden}
 .nextup b{font-weight:600;color:#ffb27d}
 .nextup::before{content:"";position:absolute;left:0;bottom:0;width:calc(100% - 68px);height:5px;background:#f0782a;transform-origin:0 50%}
+.nextup .mo5{width:48px;height:48px;margin:0 12px 0 -6px}
 .nextup .pen{--ink:#7f97f5;top:auto;bottom:36px;width:calc(100% - 68px);opacity:0}
 .nextup .go{position:absolute;right:0;top:0;width:68px;height:100%;padding:0 21px;background:#f0782a;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 @media(hover:hover){.nextup:hover{background:#18223c}}
-@media(prefers-reduced-motion:no-preference){.nextup.hint::before{animation:nextLine 4.2s linear infinite}.nextup.hint .pen{animation:nextPen 4.2s linear infinite}.nextup.hint .go path{animation:nextGo 4.2s ease-in-out infinite}}
+@media(prefers-reduced-motion:no-preference){.nextup.hint::before{animation:nextLine 4.2s linear infinite}.nextup.hint .pen{animation:nextPen 4.2s linear infinite}.nextup.hint .mo5{animation:nextMk 4.2s ease-in-out infinite}.nextup.hint .go path{animation:nextGo 4.2s ease-in-out infinite}}
 @keyframes nextLine{0%{transform:scaleX(0)}50%,100%{transform:none}}
+@keyframes nextMk{0%,8%,30%,100%{transform:none}18%{transform:translateY(-4px) scale(1.18) rotate(-7deg)}}
 @keyframes nextPen{0%{transform:none;opacity:1}50%{transform:translateX(100%);opacity:1}56%,100%{transform:translate(100%,-50px);opacity:0}}
 @keyframes nextGo{0%,48%,82%,100%{transform:none}56%,70%{transform:translateX(5px)}63%{transform:translateX(-2px)}}
 .maker{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);background:#fff}
@@ -722,7 +737,6 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 .sider.l>div{-webkit-mask:linear-gradient(90deg,transparent 44px,#000 74px);mask:linear-gradient(90deg,transparent 44px,#000 74px)}.sider.r>div{-webkit-mask:linear-gradient(270deg,transparent 44px,#000 74px);mask:linear-gradient(270deg,transparent 44px,#000 74px)}
 .sider.l.r>div{-webkit-mask:linear-gradient(90deg,transparent 44px,#000 74px calc(100% - 74px),transparent calc(100% - 44px));mask:linear-gradient(90deg,transparent 44px,#000 74px calc(100% - 74px),transparent calc(100% - 44px))}
 .sider>s{display:none;height:4px;margin-top:9px;border-radius:2px;background:var(--mid);overflow:hidden}.sider.wide>s{display:block}.sider s i{display:block;height:100%;border-radius:2px;background:#f0782a}
-@media(max-width:860px){.word svg{height:calc(100% - 104px)}}
 @media(max-width:760px){.menu nav{max-height:calc(100dvh - var(--h) - 82px - env(safe-area-inset-bottom))}}
 
 /* Call, Cart and WhatsApp in the header: 3D icons, with the name in a small tooltip on hover or keyboard focus */

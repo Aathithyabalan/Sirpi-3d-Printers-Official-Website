@@ -2,33 +2,39 @@
 {
   const studio = $('studio');
   const makers = {}, made = new Set();
-  const make = t => { if (made.has(t)) return; made.add(t); Promise.allSettled([fontsReady, store]).then(() => makers[t]?.()); };
+  // The first keychain only waits for its own lettering, not for every font
+  const chunky = fontSheet.then(() => document.fonts.load('800 100px "Luckiest Guy"', 'Aa'));
+  const make = t => { if (made.has(t)) return; made.add(t); Promise.allSettled(t === 'name' ? [chunky] : [fontsReady, store]).then(() => makers[t]?.()); };
   const opened = new Set(['name']);
   const openTab = t => {
     make(t);
     const btn = $('stabs').querySelector(`[data-t="${t}"]`); if (!btn) return;
     studio.dataset.tab = t; choose($('stabs'), btn);
-    $('stabs').scrollLeft = btn.offsetLeft - 80;
     studio.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
     opened.add(t); const after = btn.nextElementSibling || btn.parentElement.firstElementChild;
-    $('nextup').dataset.to = after.dataset.t; $('nextup').querySelector('b').textContent = after.textContent;
+    $('nextup').dataset.to = after.dataset.t; $('nextup').querySelector('b').textContent = after.getAttribute('aria-label'); $('nextup').firstElementChild.className = 'mo5 mo5-' + after.dataset.t;
   };
   $('stabs').addEventListener('click', e => e.target.dataset.t && openTab(e.target.dataset.t));
-  // A small nozzle prints over the options nobody has opened yet, one after another, and on phones the row glides to them.
-  // Two rounds at most each time the row comes into view; it waits while someone is busy in the maker
+  // As soon as the options come into view a nozzle runs along them and prints their pictures. After that the ones
+  // nobody has opened yet jump up in turn: two rounds at most, and never while someone is busy in the maker
   if (!calm) {
-    const row = $('stabs'), all = [...row.children], pen = Object.assign(document.createElement('i'), { className: 'pen', innerHTML: $('rvNoz').innerHTML }); let i = 0, left = 0, timer, wait = 0;
-    const stop = () => { all.forEach(b => b.classList.remove('look')); pen.remove(); };
+    const row = $('stabs'), all = [...row.children], pen = Object.assign(document.createElement('i'), { className: 'pen', innerHTML: $('rvNoz').innerHTML }); let i = 0, left = 0, timer, wait = 0, printed = false;
+    const stop = () => all.forEach(b => b.classList.remove('look'));
     const next = () => {
       if (document.hidden || performance.now() < wait) return;
       stop(); const todo = all.filter(b => !opened.has(b.dataset.t));
-      if (!todo.length || left-- <= 0) { clearInterval(timer); row.scrollTo({ left: row.querySelector('[aria-pressed=true]').offsetLeft - 80, behavior: 'smooth' }); return; }
+      if (!todo.length || left-- <= 0) return clearInterval(timer);
       do i = (i + 1) % all.length; while (!todo.includes(all[i]));
-      const b = all[i]; b.append(pen); b.classList.add('look');
-      row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+      all[i].classList.add('look');
     };
     ['pointerdown', 'input', 'keydown'].forEach(n => studio.addEventListener(n, () => { wait = performance.now() + 6000; stop(); }, { passive: true }));
-    new IntersectionObserver(([e]) => { clearInterval(timer); stop(); if (e.isIntersecting) { left = (all.length - 1) * 2; timer = setInterval(next, 2100); } }, { threshold: 1, rootMargin: '-70px 0px -90px 0px' }).observe(row);
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer); stop(); if (!e.isIntersecting) return;
+      left = (all.length - 1) * 2; const go = () => { next(); timer = setInterval(next, 1500); };
+      if (printed) return go();
+      printed = true; row.after(pen); row.classList.add('print');
+      timer = setTimeout(() => { row.classList.remove('print'); pen.remove(); go(); }, 1900);
+    }, { threshold: .4 }).observe(row);
   }
   // The bar under the maker leads to the next one
   $('nextup').querySelector('.pen').innerHTML = $('rvNoz').innerHTML;
@@ -251,6 +257,6 @@
   $('names').addEventListener('input', batch);
   optionRow($('bMix'), Object.keys(mixes), m => { mix = m; batch(); });
 
-  makers.name = () => build(true); makers.batch = batch;
+  makers.name = () => { build(true); fontsReady.then(() => build(true)); }; makers.batch = batch;
   near(studio, () => make(studio.dataset.tab));
 }

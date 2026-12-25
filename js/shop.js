@@ -215,7 +215,7 @@
       return `<article class="rv ${kind}">${kind === 'gift' ? `<img class="pop" src="${esc(photo(r.image))}" alt="">` : ''}<div class="body"><div class="five" role="img" aria-label="${r.rating || 5} out of 5 stars">${[1, 2, 3, 4, 5].map(k => star(k <= (r.rating || 5))).join('')}</div><blockquote>${r.text.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ')}</blockquote><div class="who"><img src="${esc(photo(r.image))}" alt="" width="46" height="46" loading="lazy"><p><b>${esc(r.name)}</b>, ${esc(r.place)}<br>${r.product ? `<a href="product.html?id=${esc(r.product)}">${esc(r.item)}</a>` : esc(r.item)}</p></div>${r.sample ? '<small>Sample review, to be replaced</small>' : ''}</div>${extra[kind]}</article>`;
     }).join('') + `<article class="rv yours"><svg class="edge" aria-hidden="true"><rect x="2" y="2" rx="3"/></svg><div class="body"><blockquote>This card is waiting for you.</blockquote><p>Bought something from us? Tell us how it went.</p><a class="btn" href="${esc(waLink('Hi Sirpi, here is my review: '))}" target="_blank" rel="noopener">Send your review</a></div></article>`;
     const cards = [...row.children];
-    let k = -1, timer, hands = false, wait = 0; // on phones a touch only pauses the row for a while, then it moves on by itself
+    let k = -1, timer, hands = false, due = 0, finger = null; // on phones the next card comes when it is due; a swipe or an arrow puts that off a little
     function play(card) {
       if (calm) return;
       card.classList.remove('act'); void card.offsetWidth; card.classList.add('act');
@@ -233,18 +233,21 @@
       if (scroll && (l < row.scrollLeft || l + c.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollTo({ left: l - pad, behavior: calm ? 'auto' : 'smooth' });
       play(c);
     };
-    const mine = () => { hands = true; wait = performance.now() + 6000; if (!lite) clearInterval(timer); };
+    const mine = () => { hands = true; due = performance.now() + 4500; if (!lite) clearInterval(timer); };
     const middle = () => { const m = row.scrollLeft + row.clientWidth / 2, off = c => Math.abs(c.offsetLeft - row.offsetLeft + c.offsetWidth / 2 - m); return cards.reduce((a, c) => off(c) < off(a) ? c : a); };
     const turn = () => {
       if (document.hidden) return;
       if (!lite) return row.matches(':hover,:focus-within') || show(k + 1, true);
-      if (performance.now() < wait || row.querySelector(':focus-visible')) return;
-      hands = false; k = (cards.indexOf(middle()) + 1) % cards.length; const c = cards[k];
+      if (finger !== null || performance.now() < due || row.querySelector(':focus-visible')) return;
+      hands = false; due = performance.now() + 3400; k = (cards.indexOf(middle()) + 1) % cards.length; const c = cards[k];
       row.scrollTo({ left: c.offsetLeft - row.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }); play(c);
     };
     const step = d => { mine(); const w = cards[1].offsetLeft - cards[0].offsetLeft, max = row.scrollWidth - row.clientWidth, at = row.scrollLeft; row.scrollTo({ left: d > 0 && at > max - 8 ? 0 : d < 0 && at < 8 ? max : at + d * w, behavior: calm ? 'auto' : 'smooth' }); };
     $('rvNext').addEventListener('click', () => step(1)); $('rvPrev').addEventListener('click', () => step(-1));
-    row.addEventListener('pointerdown', mine, { passive: true });
+    if (lite) { // a finger that only scrolls the page past the row does not count as reading it
+      row.addEventListener('touchstart', () => finger = row.scrollLeft, { passive: true });
+      ['touchend', 'touchcancel'].forEach(n => row.addEventListener(n, () => { if (finger !== null && Math.abs(row.scrollLeft - finger) > 8) mine(); finger = null; }, { passive: true }));
+    } else row.addEventListener('pointerdown', mine, { passive: true });
     row.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) mine(); }, { passive: true });
     cards.forEach(c => { c.addEventListener('pointerenter', e => e.pointerType === 'mouse' && play(c)); c.addEventListener('click', e => e.target.closest('a') || play(c)); });
     // After a swipe, whichever card is in the middle has its turn
@@ -252,7 +255,7 @@
     new IntersectionObserver(([e]) => {
       clearInterval(timer); row.classList.toggle('still', !e.isIntersecting);
       if (!e.isIntersecting || (hands && !lite) || calm) return;
-      if (k < 0) show(0); timer = setInterval(turn, lite ? 4200 : 3000);
+      if (k < 0) show(0); due = performance.now() + 3000; timer = setInterval(turn, lite ? 200 : 3000);
     }, { threshold: .35 }).observe(row);
   }
 

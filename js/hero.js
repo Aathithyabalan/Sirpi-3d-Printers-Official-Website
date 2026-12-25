@@ -82,7 +82,7 @@
       t2.setAttribute('transform', `translate(${a.x + a.width + gap - b.x} 0)`);
       const w = a.width + gap + b.width;
       const vb = ta ? [a.x, a.y + a.height * .14, w, a.height * .72] : [a.x, a.y, w, a.height * 1.1];
-      s.setAttribute('viewBox', vb.join(' ')); s.setAttribute('preserveAspectRatio', lite ? 'xMidYMid meet' : 'xMidYMax meet'); // on phones the word stands level with the middle of the statue
+      s.setAttribute('viewBox', vb.join(' ')); s.setAttribute('preserveAspectRatio', 'xMidYMid meet'); // the word stands level with the middle of the statue
       const k = Math.min(s.clientWidth / vb[2], s.clientHeight / vb[3]), pad = (geo.stage - s.clientWidth) / 2;
       left = pad + (s.clientWidth - vb[2] * k) / 2 + (a.x + a.width + gap / 2 - vb[0]) * k;
     });
