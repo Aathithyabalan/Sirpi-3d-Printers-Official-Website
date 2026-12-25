@@ -7,7 +7,7 @@
     make(t);
     const btn = $('stabs').querySelector(`[data-t="${t}"]`); if (!btn) return;
     studio.dataset.tab = t; choose($('stabs'), btn);
-    $('stabs').scrollLeft = btn.offsetLeft - $('stabs').offsetLeft - 60;
+    $('stabs').scrollLeft = btn.offsetLeft - 80;
     studio.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
   };
   $('stabs').addEventListener('click', e => e.target.dataset.t && openTab(e.target.dataset.t));

@@ -1,18 +1,17 @@
 /* Opening animation, two styles. 1: the nozzle prints the logo row by row. 6: it stacks up in 3D layers.
    Change STYLE to pick one; add ?loader=1 or ?loader=6 to the address to compare them.
-   Plays on arrival and on refresh; a click, key or scroll skips it. Add ?loader to the address to see it again.
+   Plays every time a page loads, a little quicker when moving between pages; a click, key or scroll skips it.
    Motion is worked out up front and handed to the browser, so it stays smooth while the page loads. */
 window.opened = (() => {
   let seen = false;
   try { seen = sessionStorage.sirpiSeen; sessionStorage.sirpiSeen = 1; } catch {}
-  // Shown on arrival and on every refresh; skipped only when moving between pages of the site
   const STYLE = 1, asked = new URLSearchParams(location.search).get('loader'), style = asked === '6' || asked === '1' ? +asked : STYLE;
-  const again = new URLSearchParams(location.search).has('loader') || performance.getEntriesByType('navigation')[0]?.type === 'reload';
-  if (window.top !== window || matchMedia('(prefers-reduced-motion: reduce)').matches || (seen && !again) || !Element.prototype.animate) return Promise.resolve();
+  const inside = seen && performance.getEntriesByType('navigation')[0]?.type !== 'reload' && !asked;
+  if (window.top !== window || matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return Promise.resolve();
 
   const WORD = '<path d="M392 372H158a58.5 58.5 0 0 0 0 117H326a58.5 58.5 0 0 1 0 117H88" fill="none" stroke="currentColor" stroke-width="35"/><path d="M480 354h36v270h-36zM1336 417h36v207h-36zM611 354V487L646 462V389H810a47 47 0 0 1 0 95H650L611 518V624H646V519H810a82.5 82.5 0 0 0 0-165ZM972 354V487L1007 462V389H1171a47 47 0 0 1 0 95H1011L972 518V624H1007V519H1171a82.5 82.5 0 0 0 0-165ZM728 500H785L892 624H845Z"/>';
   const NOZ = '<path d="M1316 131V104q0-16 16-16h40q16 0 16 16v27" fill="none" stroke="#050c22" stroke-width="13"/><path d="M1336 104h32v20h-32z" fill="#050c22" opacity=".35"/><path d="M1281 139h143v26h-10v114h10v20h-143v-20h10V165h-10z" fill="#fff" stroke="#050c22" stroke-width="12" stroke-linejoin="round"/><path d="M1291 171h42v106h-42zM1371 171h42v106h-42z" fill="#050c22"/><path d="M1301 171v106M1403 171v106" stroke="#fff" stroke-width="5" opacity=".55"/><path d="M1311 311h82v34l-36 47h-10l-36-47z" fill="#c9a227" stroke="#050c22" stroke-width="12" stroke-linejoin="round"/>';
-  const N = 3, MS = style === 1 ? 1250 : 2200, STEPS = 50;
+  const N = 3, MS = style !== 1 ? 2200 : inside ? 850 : 1250, STEPS = 50;
   const svg = (body, color) => `<svg viewBox="0 20 1460 640" fill="currentColor" style="color:${color}">${body}</svg>`;
   const veil = document.createElement('div');
   veil.className = style === 1 ? 'veil quick' : 'veil'; veil.setAttribute('aria-hidden', 'true');

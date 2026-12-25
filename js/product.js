@@ -60,6 +60,9 @@
         <a class="sendrev" id="rev"><span id="revT">Write a review</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div></section>
       <div class="foot-buy"><b>${priceText(p)}</b><button class="btn" id="add2">Add to cart</button></div>`;
 
+    // The bottom buy bar appears only once the main price and buttons have scrolled away
+    new IntersectionObserver(([e]) => document.querySelector('.foot-buy').classList.toggle('buyon', !e.isIntersecting), { rootMargin: '0px 0px 99999px 0px' }).observe(document.querySelector('.till'));
+
     /* Order builder */
     const qty = $('qty'), box = $('fields'), count = () => Math.max(1, Math.min(999, parseInt(qty.value) || 1));
     const opts = () => fields.map((f, i) => [f.label, vals[i]]).filter(o => o[1]);

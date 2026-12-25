@@ -4,8 +4,12 @@
   // where each picture sits around its own standing point: left, top, width, height
   const AT = {"box":[-69.5,-227.4,138.0,237.0],"bub1":[-47.0,-257.4,101.0,106.0],"bub2":[-71.0,-148.4,95.5,48.5],"bub3":[-18.5,-91.9,72.5,51.0],"cloud":[-127.5,-70.9,264.5,80.5],"door0":[-57.0,-249.4,115.5,237.0],"door1":[-58.0,-249.4,100.5,241.5],"door2":[-58.5,-249.4,76.5,245.0],"door3":[-59.0,-248.9,46.5,247.0],"door4":[-63.5,-248.9,17.0,247.5],"door5":[-93.5,-248.9,41.5,247.5],"door6":[-121.0,-248.9,68.5,245.5],"house":[-180.0,-406.9,388.0,427.5],"oback":[-108.0,-262.4,190.5,266.5],"ofront":[-83.0,-222.4,192.5,232.0],"pback":[-179.0,-424.9,358.0,448.5],"pbar":[-134.0,-59.4,280.5,44.5],"pfront":[-167.5,-325.4,271.5,305.0],"phead":[-27.0,-61.4,54.0,62.0],"phone":[-80.0,-302.9,160.0,309.0],"tape":[-26.5,-226.4,53.0,77.0],"truck":[-185.0,-181.4,378.5,197.0]};
   const cv = $('trip'), g = cv.getContext('2d'), legs = [...$('legs').querySelectorAll('button')];
-  const T = 15.4, MARK = [0, 3.5, 8.2, T], W = 1640, H = 540, G = 430, ROAD = 502, PHONE = 190, PRINT = 640, OUT = 1010, HOME = 1400, DOOR = 1384;
+  const T = 15.4, MARK = [0, 3.6, 7.4, T], W = 1640, H = 540, G = 430, ROAD = 502, PHONE = 190, PRINT = 640, OUT = 1010, HOME = 1400, DOOR = 1384;
   const bits = ['#2142d6', '#f0782a', '#ffb27d', '#1fa35c', '#f2b31b'], cloth = document.createElement('canvas'), b = cloth.getContext('2d');
+  // How full each box is, tied to the real moment in the scene: the message landing, the printer's own percentage, the statue left standing
+  const FILL = [[.3, 3.6], [4.1, 7], [7.4, 14.05]];
+  const SAY = [t => t < 2.6 ? 'Writing' : t < 3.6 ? 'Sending' : 'Sent', t => t < 3.6 ? 'Waiting' : t < 4.1 ? 'Getting ready' : t < 7 ? Math.round((t - 4.1) / 2.9 * 100) + '% printed' : 'Printed',
+    t => t < 7.4 ? 'Waiting' : t < 9.6 ? 'Packing' : t < 10.3 ? 'Loading' : t < 11.6 ? 'On the way' : t < 12.8 ? 'Arriving' : t < 14.05 ? 'Unboxing' : 'Delivered'];
   const cl = v => Math.min(1, Math.max(0, v)), at = (t, a, b) => cl((t - a) / (b - a)), ease = v => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * v;
   const pop = v => v <= 0 ? 0 : v >= 1 ? 1 : 1 - Math.exp(-6 * v) * Math.cos(9 * v) * (1 - v), arc = v => Math.sin(v * Math.PI);
   let pic, k = 1, cam = 0, wide = W, fine = weak ? 1 : lite ? 1.5 : 2, t = calm ? 14.3 : 0, held = false;
@@ -84,7 +88,12 @@
     }
     const c = at(t, 13, 14.6);
     if (c > 0 && c < 1) for (let i = 0; i < 22; i++) { const q = (i * 137.5 % 100) / 100 - .5, s = c * 1.6; stand(DOOR + q * 330 * s, step - 190 - (190 + i % 5 * 34) * s + 250 * s * s, 1, 1, i * 40 + s * 420, cl((1 - c) * 3)); g.fillStyle = bits[i % 5]; g.fillRect(-5, -3, i % 3 ? 10 : 16, 6); }
-    legs.forEach((l, i) => { const f = at(t, MARK[i], MARK[i + 1]).toFixed(2); if (l.f !== f) { l.f = f; l.style.setProperty('--f', f); } const on = t >= MARK[i] && t < MARK[i + 1]; if (l.on !== on) { l.on = on; l.classList.toggle('on', on); } });
+    legs.forEach((l, i) => {
+      const f = at(t, ...FILL[i]).toFixed(3), say = SAY[i](t), on = t >= MARK[i] && t < MARK[i + 1];
+      if (l.f !== f) { l.f = f; l.firstChild.style.transform = `translateX(${(f - 1) * 100}%)`; l.classList.toggle('full', f >= 1); }
+      if (l.say !== say) l.children[2].textContent = l.say = say;
+      if (l.on !== on) { l.on = on; l.classList.toggle('on', on); if (on) $('legSay').textContent = l.lastChild.textContent; }
+    });
   }
   window.tripAt = v => { held = true; frame(v); };
   legs.forEach((l, i) => l.addEventListener('click', () => { t = calm ? [2.4, 6.9, 14.3][i] : MARK[i]; if (pic) frame(t); }));

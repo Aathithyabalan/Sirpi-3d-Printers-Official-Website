@@ -197,15 +197,55 @@ watchPrints();
 store.then(d => {
   wire();
   document.querySelectorAll('footer a[href*="instagram.com"]').forEach(a => a.href = d.store.instagram);
+  document.querySelectorAll('[data-tel]').forEach(a => a.href = 'tel:' + (d.store.phones[0] || '+' + d.store.whatsapp).replace(/[^\d+]/g, ''));
   $('tel').innerHTML = d.store.phones.map(n => `<a href="tel:${esc(n.replace(/\s/g, ''))}">${esc(n)}</a>`).join('');
 }, () => {});
+
+/* 3D cart: one full turn through 16 rendered views, on hover, on tap and once after the page opens */
+const spin = box => { if (calm) return; const i = box?.querySelector('.i3>i'); if (!i || i.getAnimations().length) return; i.animate([{ transform: 'none' }, { transform: 'translateX(-100%)' }], { duration: 900, easing: 'steps(16)' }); };
+document.querySelectorAll('.bag').forEach(b => {
+  ['pointerenter', 'click', 'focus'].forEach(n => b.addEventListener(n, () => spin(b)));
+  (window.opened || Promise.resolve()).then(() => setTimeout(() => spin(b), 700));
+});
+
+/* Bottom bar on phones: a small nozzle travels to the page you are on, drawing its line as it goes */
+{
+  const bar = document.querySelector('.dock'), dn = bar.firstChild, tabs = [...bar.querySelectorAll('a')], page = tabs.findIndex(a => a.hasAttribute('aria-current'));
+  dn.innerHTML = document.querySelector('.prog svg').outerHTML;
+  let at = -1;
+  const to = (i, slow) => {
+    if (i === at) return; tabs.forEach((a, k) => a.classList.toggle('on', k === i)); dn.style.opacity = i < 0 ? 0 : 1;
+    if (i >= 0) { dn.style.transitionDuration = slow ? '' : '0s'; dn.style.transform = `translateX(${i * 100}%)`; } at = i;
+  };
+  let from = page; try { from = sessionStorage.sirpiTab ?? page; sessionStorage.sirpiTab = page; } catch {}
+  to(+from, false); (window.opened || Promise.resolve()).then(() => requestAnimationFrame(() => to(page, true)));
+  // On the home page "Make" lights up while the makers are on screen
+  const studio = $('studio'); if (studio && page === 0) new IntersectionObserver(([e]) => { if (at >= 0) to(e.isIntersecting ? 2 : 0, true); }, { rootMargin: '-45% 0px -45% 0px' }).observe(studio);
+}
+
+/* Button rows that are wider than the screen get arrows at the ends and a bar underneath showing how much there is */
+['stabs', 'tabs'].map($).filter(Boolean).forEach(row => {
+  const box = Object.assign(document.createElement('div'), { className: 'sider' });
+  row.before(box); box.append(row);
+  box.insertAdjacentHTML('beforeend', '<button type="button" class="sl" tabindex="-1" aria-hidden="true">←</button><button type="button" class="sr" tabindex="-1" aria-hidden="true">→</button><s aria-hidden="true"><i></i></s>');
+  const thumb = box.querySelector('s i'); let q = 0;
+  const show = () => {
+    q = 0; const max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
+    box.classList.toggle('wide', max > 4); box.classList.toggle('l', x > 6); box.classList.toggle('r', x < max - 6);
+    const part = row.clientWidth / row.scrollWidth; thumb.style.width = part * 100 + '%'; thumb.style.transform = `translateX(${max > 0 ? x / max * (1 / part - 1) * 100 : 0}%)`;
+  };
+  const ask = () => { q ||= requestAnimationFrame(show); };
+  const by = d => row.scrollBy({ left: d * row.clientWidth * .7, behavior: calm ? 'auto' : 'smooth' });
+  box.querySelector('.sl').onclick = () => by(-1); box.querySelector('.sr').onclick = () => by(1);
+  row.addEventListener('scroll', ask, { passive: true }); new ResizeObserver(ask).observe(row); new MutationObserver(ask).observe(row, { childList: true }); fontsReady.then(ask); ask();
+});
 
 /* The cart hops whenever something lands in it */
 document.querySelectorAll('[data-count]').forEach(n => {
   let was = n.textContent;
   new MutationObserver(() => {
     if (n.textContent === was) return; was = n.textContent;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) n.parentElement.querySelector('svg').animate([{ transform: 'none' }, { transform: 'translateY(-9px) rotate(-14deg)', offset: .35 }, { transform: 'translateY(2px) rotate(5deg)', offset: .7 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) spin(n.parentElement), n.parentElement.querySelector('.i3').animate([{ transform: 'none' }, { transform: 'translateY(-9px) rotate(-14deg)', offset: .35 }, { transform: 'translateY(2px) rotate(5deg)', offset: .7 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
   }).observe(n, { childList: true, characterData: true, subtree: true });
 });
 
