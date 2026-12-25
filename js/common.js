@@ -118,11 +118,12 @@ const published = () => fetch('data/products.json', { cache: 'no-cache' }).then(
   if (!r.ok) throw Error(r.status);
   return r.json();
 });
-const store = (previewing ? draft().catch(published) : published()).then(d => { whatsapp = d.store.whatsapp; smaller = d.small || {}; d.products.forEach(p => { if (d.store.hidePrices || p.hidePrice) p.price = null; }); return d; }); // prices the owner has switched off read "Price on request"
+const store = (previewing ? draft().catch(published) : published()).then(d => { whatsapp = d.store.whatsapp; d.store.phones = (d.store.phones || []).map(p => typeof p === 'string' ? { number: p } : p).filter(p => p.number); smaller = d.small || {}; d.products.forEach(p => { if (d.store.hidePrices || p.hidePrice) p.price = null; }); return d; }); // prices the owner has switched off read "Price on request"
 // Phones get a lighter copy of a photo when the list has one
 let smaller = {};
 const photo = src => (lite && smaller[src]) || src;
 
+const handle = link => link.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
 const wire = () => document.querySelectorAll('[data-wa]').forEach(a => setWa(a, a.dataset.wa));
 // Links get their number once it is known. A tap made before that was kept by the small script in the page head and is followed now
 const number = () => { numbered = true; wire(); const t = window.early; window.early = null; if (t && Date.now() - t.at < 10000) setTimeout(() => location.assign(t.a.href)); };
@@ -254,8 +255,9 @@ const watchPrints = (root = document) => root.querySelectorAll('.pr:not(.seen)')
 watchPrints();
 store.then(d => {
   document.querySelectorAll('[data-ig],footer a[href*="instagram.com"]').forEach(a => a.href = d.store.instagram);
-  document.querySelectorAll('[data-tel]').forEach(a => a.href = 'tel:' + (d.store.phones[0] || '+' + d.store.whatsapp).replace(/[^\d+]/g, ''));
-  $('tel').innerHTML = d.store.phones.map(n => `<a href="tel:${esc(n.replace(/\s/g, ''))}">${esc(n)}</a>`).join('');
+  document.querySelectorAll('[data-tel]').forEach(a => a.href = 'tel:' + (d.store.phones[0]?.number || '+' + d.store.whatsapp).replace(/[^\d+]/g, ''));
+  $('tel').innerHTML = d.store.phones.map(p => `<a href="tel:${esc(p.number.replace(/[^\d+]/g, ''))}">${esc(p.number)}</a>`).join('') + (d.store.email ? `<a href="mailto:${esc(d.store.email)}">${esc(d.store.email)}</a>` : '');
+  document.querySelectorAll('footer a[href*="instagram.com"]').forEach(a => a.textContent = 'Instagram @' + handle(d.store.instagram));
   number();
 }, () => { document.querySelectorAll('[data-tel]').forEach(a => a.href = 'tel:+' + whatsapp); number(); });
 

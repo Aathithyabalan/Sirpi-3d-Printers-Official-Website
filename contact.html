@@ -15,11 +15,11 @@
 <link rel="preload" as="image" href="assets/ui/cart.webp?4" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ui/whatsapp.webp?3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ui/insta.webp?2" fetchpriority="high">
-<link rel="stylesheet" href="css/style.css?v=20270143">
+<link rel="stylesheet" href="css/style.css?v=20270145">
 <script>document.documentElement.classList.add('js');addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-wa][href="#"],a[data-tel][href="#"]');if(a){e.preventDefault();window.early={a:a,at:Date.now()}}},true)</script>
 </head>
 <body>
-<script src="js/loader.js?v=20270143"></script>
+<script src="js/loader.js?v=20270145"></script>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="logo" href="index.html" aria-label="Sirpi 3D Printers, home"><img src="assets/logo.svg" alt="" width="116" height="47"></a>
@@ -55,17 +55,21 @@
 <nav class="dock" aria-label="Quick links"><b class="dn" style="transform:translateX(400%)" aria-hidden="true"><svg viewBox="0 0 1800 200" aria-hidden="true"><path d="M-9 2.750H854C863 2.750 867.500 6 869.300 12A31.500 31.500 0 0 0 930.700 12C932.500 6 937 2.750 946 2.750H1809V209H-9Z"/></svg></b><a href="index.html" data-tab="home"><i class="d3 d-home" aria-hidden="true"></i><span>Home</span></a><a href="products.html" data-tab="shop"><i class="d3 d-shop" aria-hidden="true"></i><span>Products</span></a><a href="index.html#studio" data-tab="make"><i class="d3 d-make" aria-hidden="true"></i><span>Make</span></a><button type="button" data-tab="cart" data-cart aria-label="Open cart"><i class="d3 d-cart" aria-hidden="true"></i><span>Cart</span><b data-count hidden>0</b></button><a href="contact.html" class="on" data-tab="contact" aria-current="page"><i class="d3 d-contact" aria-hidden="true"></i><span>Contact</span></a></nav>
 <main id="main">
   <section class="ct">
-    <div class="ct-form"><h1>Tell us what to print</h1><p>Fill this in and it becomes a WhatsApp message to us.</p>
+    <div class="ct-form"><h1>Tell us what to print</h1><p>Answer four short questions. Your answers become a WhatsApp message to us.</p>
       <form id="ctForm" novalidate>
-        <fieldset><legend>What do you need?</legend><div class="ct-pick" id="ctPick"></div></fieldset>
-        <div class="field"><label for="ctName">Your name</label><input id="ctName" autocomplete="given-name" maxlength="40"></div>
-        <div class="field"><label for="ctText">Tell us more</label><textarea id="ctText" rows="4" maxlength="600" aria-describedby="ctErr"></textarea><p class="ct-err" id="ctErr" role="alert"></p></div>
-        <div class="field"><label for="ctWhen">When do you need it? (optional)</label><input id="ctWhen" maxlength="40"></div>
-        <button class="btn wa" type="submit">Send on WhatsApp</button>
+        <ol class="cq" id="cq">
+          <li class="ok"><fieldset><legend>What shall we print?</legend><div class="cq-what" id="ctPick"></div></fieldset></li>
+          <li><label for="ctName">What is your name?</label><input id="ctName" autocomplete="given-name" maxlength="40" placeholder="Your name"></li>
+          <li><label for="ctText">Tell us about it</label><textarea id="ctText" rows="3" maxlength="600" aria-describedby="ctErr" placeholder="Size, colour, or anything else you have in mind"></textarea>
+            <div class="cq-tap" id="ctTap" role="group" aria-label="Quick answers"></div><p class="ct-err" id="ctErr" role="alert"></p></li>
+          <li><fieldset><legend>When do you need it?</legend><div class="cq-tap" id="ctWhen"></div></fieldset><div id="ctDay" hidden><label for="ctDate">Choose the date</label><input type="date" id="ctDate"></div></li>
+        </ol>
+        <button class="btn wa cq-send" type="submit">Send on WhatsApp</button>
+        <p class="cq-note">WhatsApp opens with your message ready. Nothing is sent until you press send there.</p>
       </form></div>
     <div class="ct-side" aria-hidden="true"><div class="ct-phone"><div class="ct-bar"><img src="assets/icon.svg" alt=""><b>Sirpi 3D Printers</b></div><div class="ct-chat"><p class="hey">Hi! What shall we print for you?</p><p class="out" id="ctOut"></p></div><div class="ct-bed"><img id="ctPic" alt=""><i id="ctLine"></i></div></div></div>
   </section>
-  <section class="ct-ways"><h2>Or reach us directly</h2><div id="ctWays"></div></section>
+  <section class="cw" id="cw"><div class="cw-top"><h2>Or reach us directly</h2><p id="cwSay" role="status"></p></div><ul class="cw-nums" id="cwNums"></ul><div class="cw-more" id="cwMore"></div></section>
 </main>
 
 <footer>
@@ -77,8 +81,8 @@
   </div>
 </footer>
 
-<script src="js/common.js?v=20270143"></script>
-<script src="js/footer.js?v=20270143"></script>
-<script src="js/contact.js?v=20270143"></script>
+<script src="js/common.js?v=20270145"></script>
+<script src="js/footer.js?v=20270145"></script>
+<script src="js/contact.js?v=20270145"></script>
 </body>
 </html>

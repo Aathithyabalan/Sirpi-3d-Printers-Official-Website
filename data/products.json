@@ -2,10 +2,20 @@
   "store": {
     "whatsapp": "917397044104",
     "phones": [
-      "+91 73970 44104",
-      "+91 76397 18121"
+      {
+        "number": "+91 73970 44104",
+        "name": "Orders and questions"
+      },
+      {
+        "number": "+91 76397 18121",
+        "name": "Second number"
+      }
     ],
-    "instagram": "https://www.instagram.com/sirpi3d/"
+    "instagram": "https://www.instagram.com/sirpi3d/",
+    "email": "",
+    "address": "Pondicherry",
+    "map": "",
+    "hours": []
   },
   "categories": [
     {

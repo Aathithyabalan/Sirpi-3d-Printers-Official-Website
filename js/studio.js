@@ -5,35 +5,33 @@
   // The first keychain only waits for its own lettering, not for every font
   const chunky = fontSheet.then(() => document.fonts.load('800 100px "Luckiest Guy"', 'Aa'));
   const make = t => { if (made.has(t)) return; made.add(t); Promise.allSettled(t === 'name' ? [chunky] : [fontsReady, store]).then(() => makers[t]?.()); };
-  const opened = new Set(['name']);
   const openTab = t => {
     make(t);
     const btn = $('stabs').querySelector(`[data-t="${t}"]`); if (!btn) return;
     studio.dataset.tab = t; choose($('stabs'), btn);
     studio.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
-    opened.add(t); const after = btn.nextElementSibling || btn.parentElement.firstElementChild;
+    const after = btn.nextElementSibling || btn.parentElement.firstElementChild;
     $('nextup').dataset.to = after.dataset.t; $('nextup').querySelector('b').textContent = after.getAttribute('aria-label'); $('nextup').firstElementChild.className = 'mo5 mo5-' + after.dataset.t;
   };
   $('stabs').addEventListener('click', e => e.target.dataset.t && openTab(e.target.dataset.t));
-  // As soon as the options come into view a nozzle runs along them and prints their pictures. After that the ones
-  // nobody has opened yet jump up in turn: two rounds at most, and never while someone is busy in the maker
+  // As soon as the options come into view a nozzle runs along them and prints their pictures. After that they
+  // never stand still: each picture moves in its own way, and the ones not chosen jump up in turn, asking to be tried
   if (!calm) {
-    const row = $('stabs'), all = [...row.children], pen = Object.assign(document.createElement('i'), { className: 'pen', innerHTML: $('rvNoz').innerHTML }); let i = 0, left = 0, timer, wait = 0, printed = false;
+    const row = $('stabs'), all = [...row.children], pen = Object.assign(document.createElement('i'), { className: 'pen', innerHTML: $('rvNoz').innerHTML }); let i = 0, timer, wait = 0, printed = false;
     const stop = () => all.forEach(b => b.classList.remove('look'));
     const next = () => {
       if (document.hidden || performance.now() < wait) return;
-      stop(); const todo = all.filter(b => !opened.has(b.dataset.t));
-      if (!todo.length || left-- <= 0) return clearInterval(timer);
-      do i = (i + 1) % all.length; while (!todo.includes(all[i]));
+      stop();
+      do i = (i + 1) % all.length; while (all[i].getAttribute('aria-pressed') === 'true');
       all[i].classList.add('look');
     };
-    ['pointerdown', 'input', 'keydown'].forEach(n => studio.addEventListener(n, () => { wait = performance.now() + 6000; stop(); }, { passive: true }));
+    ['pointerdown', 'input', 'keydown'].forEach(n => studio.addEventListener(n, () => { wait = performance.now() + 2500; stop(); }, { passive: true }));
     new IntersectionObserver(([e]) => {
-      clearInterval(timer); stop(); if (!e.isIntersecting) return;
-      left = (all.length - 1) * 2; const go = () => { next(); timer = setInterval(next, 1500); };
+      clearInterval(timer); stop(); row.classList.toggle('optsgo', e.isIntersecting && printed); if (!e.isIntersecting) return;
+      const go = () => { next(); timer = setInterval(next, 1500); };
       if (printed) return go();
       printed = true; row.after(pen); row.classList.add('print');
-      timer = setTimeout(() => { row.classList.remove('print'); pen.remove(); go(); }, 1900);
+      timer = setTimeout(() => { row.classList.remove('print'); row.classList.add('optsgo'); pen.remove(); go(); }, 1900);
     }, { threshold: .4 }).observe(row);
   }
   // The bar under the maker leads to the next one

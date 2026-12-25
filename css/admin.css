@@ -119,3 +119,6 @@
 @media(max-width:339px){.ad-prices li>div{display:block!important}.ad .ad-jobs{grid-template-columns:minmax(0,1fr)}.ad-jobs button{flex-direction:row;align-items:center}.ad-tabs button{font-size:12px}.ad-prices li{grid-template-columns:minmax(0,1fr) 122px}.ad-prices li>:first-child{display:none}.ad-steps button{font-size:12px}.ad .ad-top .btn{padding:0 11px}}
 /* Phones: the opening animation stays between the bars here too */
 @media(max-width:820px){.veil{z-index:8}.ad-top{view-transition-name:none}.ad-tabs{min-height:calc(67px + env(safe-area-inset-bottom))}}
+/* Phone numbers in the shop details */
+.ad-tel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center;padding:14px;margin-bottom:10px;border-radius:3px;background:var(--pale)}.ad-tel .ad-tick{margin:0}.ad-tel>span{display:flex;gap:8px;justify-content:flex-end}.ad-tel .btn{margin:0;min-height:42px;padding:0 14px}
+@media(max-width:760px){.ad-tel{grid-template-columns:minmax(0,1fr)}.ad-tel>span{justify-content:flex-start}}

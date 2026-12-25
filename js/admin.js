@@ -54,9 +54,10 @@
     },
     shop: { name: 'Shop', steps: ['Contact', 'Moving strip', 'About page', 'Backup'], need: ['whatsapp', 'instagram'] }
   };
-  const SHOP = () => [[doc.store, 'whatsapp', 'WhatsApp number', 'text', 'Country code first, digits only. For example 917397044104.', 0], [doc.store, 'phones', 'Phone numbers shown on the site', 'lines', 'One number on each line.', 0], [doc.store, 'instagram', 'Instagram link', 'text', '', 0],
+  const SHOP = () => [[doc.store, 'whatsapp', 'WhatsApp number for orders', 'text', 'Every WhatsApp button uses this number. Country code first, digits only. For example 917397044104.', 0], [doc.store, 'phones', 'Phone numbers', 'phones', 'The first number is the one behind the Call button.', 0], [doc.store, 'instagram', 'Instagram link', 'text', '', 0],
+    [doc.store, 'email', 'Email', 'text', 'Leave this empty if you do not want to show one.', 0], [doc.store, 'address', 'Town or full address', 'text', '', 0], [doc.store, 'map', 'Google Maps link', 'text', 'In Google Maps, open your shop, tap Share and copy the link. You can leave this empty.', 0], [doc.store, 'hours', 'Opening hours', 'lines', 'One on each line. For example: Monday to Saturday, 10 am to 7 pm. You can leave this empty.', 0],
     [doc, 'ticker', 'Words in the moving strip', 'lines', 'One on each line.', 1], [doc.about, 'title', 'About page heading', 'text', '', 2], [doc.about, 'text', 'About page text', 'lines', 'Each line becomes a paragraph.', 2]];
-  const fill = d => { d.about ||= { title: 'Sirpi means sculptor.', text: [] }; d.small ||= {}; return d; };
+  const fill = d => { d.about ||= { title: 'Sirpi means sculptor.', text: [] }; d.small ||= {}; const s = d.store; s.phones = (s.phones || []).map(p => typeof p === 'string' ? { number: p, name: '' } : p); s.email ??= ''; s.address ??= 'Pondicherry'; s.map ??= ''; s.hours ||= []; return d; };
 
   /* ---------- Changes ---------- */
   const flat = d => JSON.stringify(d);
@@ -124,11 +125,12 @@
     if (type === 'pick') html = `<select ${d}>${extra.map(([a, b]) => `<option value="${esc(a)}"${a === (v || '') ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
     if (type === 'stars') html = `<div class="ad-stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" class="${n <= v ? 'on' : ''}" aria-pressed="${n === v}" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`).join('')}</div>`;
     if (type === 'asks') html = `${(v || []).map((f, i) => `<div class="ad-ask"><input data-ask="${i},label" value="${esc(f.label)}" placeholder="Question" aria-label="Question ${i + 1}"><input data-ask="${i},hint" value="${esc(f.hint)}" placeholder="Example answer" aria-label="Example answer ${i + 1}"><button class="ad-x" data-unask="${i}" aria-label="Remove question ${i + 1}">✕</button></div>`).join('')}<button class="btn line" data-addask>Add a question</button>`;
+    if (type === 'phones') html = `${v.map((p, i) => `<div class="ad-tel"><input data-tel="${i},number" type="tel" value="${esc(p.number)}" placeholder="+91 98765 43210" aria-label="Phone number ${i + 1}"><input data-tel="${i},name" value="${esc(p.name)}" placeholder="Name, for example Orders" aria-label="Name for number ${i + 1}">${p.number.replace(/\D/g, '').slice(-10) === doc.store.whatsapp.slice(-10) ? '<small>This is your WhatsApp number for orders</small>' : `<label class="ad-tick"><input type="checkbox" data-tel="${i},wa"${p.wa ? ' checked' : ''}>This number is on WhatsApp too</label>`}<span>${i ? `<button type="button" class="btn line" data-telup="${i}" aria-label="Move number ${i + 1} up">Move up</button>` : ''}<button type="button" class="btn line del" data-untel="${i}" aria-label="Remove number ${i + 1}">Remove</button></span></div>`).join('')}<button type="button" class="btn line" data-addtel>Add a phone number</button>`;
     if (type === 'pics' || type === 'pic') {
       const l = type === 'pics' ? v || [] : v ? [v] : [];
       html = `<div class="ad-pics">${l.map((s, i) => `<figure><img src="${esc(s)}" alt="Photo ${i + 1}"><figcaption>${type === 'pic' ? '' : i ? `<button data-main="${i}" aria-label="Make photo ${i + 1} the main one">Make main</button>` : '<span>Main photo</span>'}<button data-unpic="${i}" aria-label="Remove photo ${i + 1}">Remove</button></figcaption></figure>`).join('')}<label class="ad-add"><input type="file" accept="image/*" data-file="${k}"${type === 'pics' ? ' multiple' : ''}>${type === 'pic' && l.length ? 'Change photo' : 'Add photo'}</label></div>`;
     }
-    const single = !['stars', 'asks', 'pics', 'pic'].includes(type);
+    const single = !['stars', 'asks', 'pics', 'pic', 'phones'].includes(type);
     return `<div class="ad-f">${single ? `<label for="${id}">${esc(label)}${need}</label>` : `<span class="l">${esc(label)}${need}</span>`}${html}${hint}</div>`;
   };
   let slots = [];
@@ -175,6 +177,7 @@
     const t = e.target;
     if (t.id === 'find') { find = t.value; const p = t.selectionStart; list(); $('find').focus(); $('find').setSelectionRange(p, p); return; }
     if (t.dataset.ask) { const [i, k] = t.dataset.ask.split(','); target().fields[i][k] = t.value; return changed(); }
+    if (t.dataset.tel) { const [i, k] = t.dataset.tel.split(','), p = doc.store.phones[i]; if (k !== 'wa') p[k] = t.value; else if (t.checked) p.wa = true; else delete p.wa; return changed(); }
     if (t.id === 'allPrices') { if (t.checked) delete doc.store.hidePrices; else doc.store.hidePrices = true; edit(); $('allPrices').focus({ preventScroll: true }); return changed(); }
     if (t.dataset.see) { const p = doc.products[+t.dataset.see]; if (t.checked) delete p.hidePrice; else p.hidePrice = true; return changed(); }
     if (t.dataset.price) { const n = t.value.replace(/[^\d.]/g, ''); doc.products[+t.dataset.price].price = n && Number.isFinite(+n) ? +n : null; return changed(); }
@@ -232,6 +235,9 @@
     else if (d.star) { o.rating = +d.star; edit(); changed(); }
     else if (d.main) { o.images.unshift(o.images.splice(+d.main, 1)[0]); main(o); edit(); list(); changed(); }
     else if (d.unpic) { if (tab === 'products') { o.images.splice(+d.unpic, 1); main(o); } else o.image = ''; edit(); list(); changed(); }
+    else if ('addtel' in d) { doc.store.phones.push({ number: '', name: '' }); edit(); changed(); const q = $('edit').querySelectorAll('[data-tel$=number]'); q[q.length - 1].focus(); }
+    else if (d.untel) { doc.store.phones.splice(+d.untel, 1); edit(); changed(); $('edit').querySelector('[data-addtel]').focus(); }
+    else if (d.telup) { const l = doc.store.phones, i = +d.telup; [l[i - 1], l[i]] = [l[i], l[i - 1]]; edit(); changed(); $('edit').querySelector(`[data-tel="${i - 1},number"]`).focus(); }
     else if ('addask' in d) { (o.fields ||= []).push({ label: '', hint: '', max: 40 }); edit(); changed(); const q = $('edit').querySelectorAll('[data-ask$=label]'); q[q.length - 1].focus(); }
     else if (d.unask) { o.fields.splice(+d.unask, 1); edit(); changed(); }
     else if (d.act === 'back') leave();
@@ -264,11 +270,14 @@
   function ready(d) {
     const c = copy(d);
     c.products.forEach(p => { p.name = p.name.trim(); p.fields = (p.fields || []).filter(f => f.label.trim()); if (p.image !== p.images?.[0] && p.images?.length) p.image = p.images[0]; });
+    const s = c.store; s.phones = s.phones.filter(p => p.number.trim()).map(p => ({ ...p, number: p.number.trim(), name: (p.name || '').trim() })); ['email', 'address', 'map', 'instagram'].forEach(k => s[k] = s[k].trim());
     return c;
   }
   const problems = () => [...['products', 'offers', 'testimonials'].flatMap(k => doc[k].flatMap((x, i) => KINDS[k].check(x).map(m => [k, i, `${KINDS[k].title(x) || 'New ' + KINDS[k].one} ${m[0]}`, m[1]]))),
     ...(!doc.products.length ? [['products', 0, 'Keep at least one product']] : []), ...(!doc.offers.length ? [['offers', 0, 'Keep at least one offer']] : []),
-    ...(/^\d{11,15}$/.test(doc.store.whatsapp) ? [] : [['shop', 0, 'The WhatsApp number needs the country code and digits only']]), ...(/^https:\/\/(www\.)?instagram\.com\//.test(doc.store.instagram) ? [] : [['shop', 0, 'The Instagram link should start with https://www.instagram.com/']])];
+    ...(/^\d{11,15}$/.test(doc.store.whatsapp) ? [] : [['shop', 0, 'The WhatsApp number needs the country code and digits only']]), ...(/^https:\/\/(www\.)?instagram\.com\//.test(doc.store.instagram) ? [] : [['shop', 0, 'The Instagram link should start with https://www.instagram.com/']]),
+    ...doc.store.phones.filter(p => p.number.trim() && !/^\+?\d{10,15}$/.test(p.number.replace(/[\s()-]/g, ''))).map(p => ['shop', 0, `The phone number ${p.number} needs 10 to 15 digits`]),
+    ...(!doc.store.email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(doc.store.email.trim()) ? [] : [['shop', 0, 'The email address does not look complete']]), ...(!doc.store.map.trim() || /^https:\/\//.test(doc.store.map.trim()) ? [] : [['shop', 0, 'The Google Maps link should start with https://']])];
 
   /* ---------- GitHub ---------- */
   async function gh(path, body, method) {

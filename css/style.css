@@ -246,8 +246,8 @@ a,button{touch-action:manipulation}
 .stabs em{font-style:normal}
 .mo5{display:block;flex:none;width:58px;height:58px;background:url(../assets/ui/make.webp?1) 0 0/500% 100% no-repeat}
 .mo5-logo{background-position:25% 0}.mo5-stand{background-position:50% 0}.mo5-batch{background-position:75% 0}.mo5-rack{background-position:100% 0}
-@media(max-width:860px){.stabs{gap:5px}.stabs button{flex-direction:column;gap:3px;min-height:82px;padding:7px 2px 6px;font-size:14px;text-align:center}.stabs em{display:none}.stabs span{display:block}.stabs span::first-letter{text-transform:uppercase}.stabs .mo5{width:46px;height:46px}}
-@media(max-width:339px){.stabs button{font-size:13px}.stabs .mo5{width:40px;height:40px}}
+@media(max-width:860px){.stabs{gap:5px}.stabs button{flex-direction:column;gap:4px;min-height:96px;padding:9px 2px 8px;font-size:14px;text-align:center}.stabs em{display:none}.stabs span{display:block}.stabs span::first-letter{text-transform:uppercase}.stabs .mo5{width:54px;height:54px}}
+@media(max-width:339px){.stabs button{font-size:13px}.stabs .mo5{width:44px;height:44px}}
 /* First sight: the nozzle runs along the row, each picture is printed as it passes and then lands with a bounce */
 .pen{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none}.pen svg{position:absolute;left:-8px;top:0;width:16px;height:31px;max-width:none}
 .sider>.pen{z-index:3;animation:penRun 1.45s linear both}.sider>.pen svg{left:-15px;top:-4px;width:30px;height:59px}
@@ -258,10 +258,22 @@ a,button{touch-action:manipulation}
 @keyframes mkPrint{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20%)}}
 @keyframes mkLand{0%{transform:none}40%{transform:translateY(-12px) scale(1.22)}100%{transform:none}}
 @keyframes cardUp{0%,100%{transform:none}45%{transform:translateY(-5px)}}
+/* The chosen one points at its maker below */
+.stabs [aria-pressed=true]::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;background:inherit;transform:rotate(45deg);z-index:-1}
+/* Always moving while in view: tags swing from their rings, the keyboard is typed on, the set shuffles, the rack rocks */
+.optsgo .mo5{animation:mvSwing 2.2s ease-in-out infinite}
+.optsgo .mo5-name{transform-origin:6% 48%}.optsgo .mo5-logo{transform-origin:50% 6%;animation-duration:1.9s;animation-delay:-.6s}
+.optsgo .mo5-stand{animation:mvType 1.6s ease-in-out infinite}.optsgo .mo5-batch{animation:mvHop 1.8s ease-in-out -.5s infinite}.optsgo .mo5-rack{transform-origin:50% 95%;animation:mvRock 2s ease-in-out -.9s infinite}
+@keyframes mvSwing{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@keyframes mvType{0%,40%,100%{transform:none}10%,30%{transform:translateY(3px) rotate(-3deg)}20%{transform:none}55%,75%{transform:translateY(3px) rotate(3deg)}65%{transform:none}}
+@keyframes mvHop{0%,55%,100%{transform:none}10%{transform:scale(1.07,.9)}30%{transform:translateY(-7px) scale(.97,1.05)}46%{transform:scale(1.06,.93)}}
+@keyframes mvRock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 /* In turn: the option fills like a print while its picture jumps out of it and swings */
 .stabs .look{z-index:2}
 .stabs .look::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:3px;background:linear-gradient(#f0782a 0 5px,#ffd9bd 5px);transform-origin:0 100%;animation:look 1.45s cubic-bezier(.4,0,.3,1) both}
-.stabs .look .mo5{animation:mkJump 1.45s cubic-bezier(.3,.6,.4,1) both}
+.stabs .look .mo5{transform-origin:50% 60%;animation:mkJump 1.45s cubic-bezier(.3,.6,.4,1) both}
+.stabs .look span{position:relative}.stabs .look span::after{content:"Try me";position:absolute;inset:0 -8px;display:grid;place-items:center;background:#ffd9bd;font-weight:600;white-space:nowrap;animation:lookSay 1.45s both}
+@keyframes lookSay{0%,24%,86%,100%{opacity:0}32%,78%{opacity:1}}
 @keyframes look{0%{transform:scaleY(0)}30%,80%{transform:none;opacity:1}100%{transform:none;opacity:0}}
 @keyframes mkJump{0%{transform:none}10%{transform:translateY(3px) scale(1.08,.88)}32%{transform:translateY(-13px) scale(1.32) rotate(-9deg)}50%{transform:translateY(-13px) scale(1.32) rotate(8deg)}66%{transform:translateY(-12px) scale(1.3) rotate(-3deg)}84%{transform:translateY(1px) scale(1.06,.93)}100%{transform:none}}
 /* Bar to the next maker: the nozzle lays its orange line, and the arrow at the end goes when it gets there */
@@ -673,16 +685,55 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 /* Contact us */
 .ct{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
 .ct-form{padding:clamp(24px,3.6vw,56px) var(--pad)}.ct-form h1{font-size:clamp(2.3rem,4.8vw,5rem);margin-bottom:12px}.ct-form>p{color:var(--soft);margin-bottom:24px}
-.ct form{max-width:560px;display:grid;gap:18px}.ct fieldset{border:0;padding:0}.ct legend{padding:0;margin-bottom:8px;font-size:15px;color:var(--soft)}
-.ct textarea{display:block;width:100%;padding:12px 14px;border:1px solid #8a93a5;border-radius:3px;font-size:16px;resize:vertical}.ct .field input{border-color:#8a93a5}
-.ct-pick{display:flex;flex-wrap:wrap;gap:6px}.ct-pick label{position:relative;cursor:pointer}.ct-pick input{position:absolute;opacity:0;inset:0}.ct-pick span{display:flex;align-items:center;min-height:46px;padding:0 16px;border-radius:3px;background:var(--pale);font-weight:500}.ct-pick label:hover span{background:var(--mid)}.ct-pick input:checked+span{background:var(--ink);color:#fff}.ct-pick input:focus-visible+span{outline:3px solid var(--peach);outline-offset:2px}
+.ct fieldset{border:0;padding:0;margin:0;min-width:0}
+/* Four questions down a line of filament. The nozzle stands at the one being answered */
+.ct form{max-width:660px}.cq{list-style:none;margin:0;padding:0;position:relative}
+.cq>li{position:relative;padding:0 0 34px 54px}
+.cq>li::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:6px;background:var(--mid)}
+.cq>li::after{content:"";position:absolute;left:16px;top:0;bottom:0;width:6px;background:#f0782a;transform:scaleY(0);transform-origin:50% 0;transition:transform .6s cubic-bezier(.4,0,.2,1)}.cq>li.ok::after{transform:none}
+.cq-pen{position:absolute;z-index:1;left:1px;top:-8px;width:36px;pointer-events:none;transition:transform .5s cubic-bezier(.4,0,.2,1)}.cq-pen svg{display:block;width:36px;height:71px}
+.cq legend,.cq>li>label{display:block;padding:0;margin:0 0 12px;font-size:clamp(20px,2vw,25px);line-height:1.2;font-weight:600;letter-spacing:-.025em;color:var(--ink)}
+.cq input:not([type=radio]),.cq textarea{display:block;width:100%;min-height:58px;padding:15px 18px;border:2px solid var(--pale);border-bottom-color:#7f8cab;border-radius:3px;background:var(--pale);color:var(--ink);font:inherit;font-size:18px;transition:border-color .2s,background .2s}
+.cq textarea{resize:vertical;min-height:104px;line-height:1.45}.cq ::placeholder{color:#5c667c;opacity:1}
+.cq input:not([type=radio]):focus,.cq textarea:focus{outline:0;border-color:var(--blue);background:#fff}
+.cq label input[type=radio]{position:absolute;opacity:0;inset:0;margin:0}
+.cq-what{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cq-what label{position:relative;cursor:pointer}
+.cq-what span{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;padding:14px 4px 13px;border-radius:3px;background:var(--pale);font-weight:500;line-height:1.2;text-align:center;transition:background .2s}
+.cq-what b{display:grid;place-items:center;height:78px}.cq-what img{width:auto;height:78px;object-fit:contain}.cq-what .mo5{width:78px;height:78px}.cq-what b>*{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+@media(hover:hover){.cq-what label:hover span{background:var(--mid)}.cq-what label:hover b>*{transform:translateY(-4px) scale(1.06)}}
+.cq-what input:checked+span{background:var(--ink);color:#fff}.cq-what input:checked+span b>*{animation:cqPick .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes cqPick{0%{transform:none}40%{transform:translateY(-10px) scale(1.2) rotate(-5deg)}100%{transform:none}}
+.cq-what input:focus-visible+span,.cq-tap input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.cq-tap{display:flex;flex-wrap:wrap;gap:7px}.cq textarea+.cq-tap{margin-top:9px}.cq-tap label{position:relative;cursor:pointer}
+.cq-tap button,.cq-tap span{display:flex;align-items:center;min-height:46px;padding:0 15px;border:1.5px solid #8a93a5;border-radius:3px;background:#fff;color:var(--ink);font-size:16px;font-weight:500;transition:background .15s,border-color .15s}
+@media(hover:hover){.cq-tap button:hover,.cq-tap label:hover span{border-color:var(--ink)}}
+.cq-tap [aria-pressed=true],.cq-tap input:checked+span{background:#ffd9bd;border-color:#f0782a}
+#ctDay{margin-top:14px}#ctDay label{display:block;margin-bottom:6px;font-size:15px;color:var(--soft)}
+.ct .cq-send{width:100%;min-height:66px;margin:0;font-size:20px}.cq-note{margin-top:12px;font-size:15px;color:var(--soft)}
+@media(min-width:861px){.ct-phone{position:sticky;top:calc(var(--h) + 24px)}.ct .ct-side{place-items:start center}}
+@media(max-width:860px){.cq>li{padding:0 0 28px 40px}.cq>li::before,.cq>li::after{left:10px}.cq-pen{left:-2px}.cq-pen,.cq-pen svg{width:30px}.cq-pen svg{height:59px}}
+@media(max-width:560px){.cq-what{grid-template-columns:1fr 1fr}.cq-what b,.cq-what img{height:66px}.cq-what .mo5{width:66px;height:66px}.cq-tap button,.cq-tap span{padding:0 12px;font-size:15px}}
 .ct-err{color:#b3261e;margin-top:6px;font-size:15px}.ct-err:empty{display:none}
 .ct-side{background:var(--mid);display:grid;place-items:center;padding:clamp(20px,3vw,40px)}
 .ct-phone{width:min(340px,100%);height:min(590px,72svh);min-height:430px;display:flex;flex-direction:column;background:#fff;border:9px solid var(--ink);border-radius:34px;overflow:hidden}
 .ct-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#0f8045;color:#fff}.ct-bar img{width:30px;height:30px;background:#fff;border-radius:50%;padding:4px}.ct-bar b{font-weight:500}
 .ct-chat{flex:1;overflow:hidden;padding:16px 14px;display:flex;flex-direction:column;gap:10px;background:var(--pale)}.ct-chat p{padding:10px 13px;border-radius:12px;max-width:86%;font-size:15px;white-space:pre-line;overflow-wrap:anywhere}.ct-chat .hey{background:#fff;align-self:flex-start}.ct-chat .out{background:#d5f5df;align-self:flex-end;flex:none;margin:0}
 .ct-bed{position:relative;height:158px;display:flex;align-items:flex-end;justify-content:center;background:var(--blue);border-bottom:18px solid var(--ink)}.ct-bed img{height:130px;width:auto;max-width:80%;object-fit:contain}.ct-bed i{position:absolute;bottom:0;left:22%;right:22%;height:3px;background:var(--peach);opacity:0}
-.ct-ways{padding:var(--gap) var(--pad)}.ct-ways h2{margin-bottom:clamp(20px,3vw,36px)}#ctWays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:0 34px}#ctWays>*{padding:18px 0;border-top:2px solid var(--ink);text-decoration:none}#ctWays small{display:block;color:var(--soft);font-size:15px}#ctWays b{font-weight:500;font-size:22px;letter-spacing:-.02em}#ctWays a:hover b{color:var(--blue)}
+/* The shop's numbers, printed large */
+.cw{padding:var(--gap) var(--pad);background:var(--blue);color:#fff}.cw-top{display:flex;flex-wrap:wrap;gap:8px 30px;align-items:baseline;justify-content:space-between;margin-bottom:clamp(18px,2.6vw,34px)}.cw-top p{font-size:17px}
+.cw ul{list-style:none;margin:0;padding:0}.cw li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;align-items:center;padding:clamp(18px,2.2vw,30px) 0;border-top:2px solid #6f88f0}
+.cw li p{grid-column:1/-1;font-size:17px;color:#dbe3ff}
+.cw-n{position:relative;justify-self:start;color:#fff;text-decoration:none;font-size:clamp(2rem,6.2vw,6.2rem);line-height:1.08;font-weight:600;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}.cw-n span{display:block}
+.cw-n i{position:absolute;left:-14px;bottom:18%;pointer-events:none}.cw-n svg{display:block;width:28px;height:55px}
+@media(hover:hover){.cw-n span{background:linear-gradient(#ffb27d 0 0) 0 100%/0 5px no-repeat;transition:background-size .4s}.cw-n:hover span{background-size:100% 5px}}
+.cw li div{display:flex;flex-wrap:wrap;gap:8px}.cw li div>*{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 20px 0 11px;border:0;border-radius:3px;background:#fff;color:var(--ink);font:inherit;font-size:17px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .15s}
+.cw li div>:active{transform:scale(.96)}.cw li div button{padding:0 18px;background:#17309f;color:#fff}.cw li img{width:34px;height:34px}
+.cw :focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cw-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:6px;margin-top:clamp(8px,1.4vw,18px)}
+.cw-more>*{display:flex;flex-direction:column;gap:4px;padding:22px;border-radius:3px;background:#fff;color:var(--ink);text-decoration:none}.cw-more small{font-size:15px;color:var(--soft)}.cw-more b{font-size:clamp(22px,2vw,28px);line-height:1.2;font-weight:600;letter-spacing:-.03em;overflow-wrap:anywhere}
+.cw-more span{margin-top:auto;padding-top:14px;color:var(--blue);font-weight:600}.cw-more a:hover span{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1000px){.cw li{grid-template-columns:minmax(0,1fr)}.cw li div{margin-top:10px}.cw-n{font-size:clamp(1.9rem,9.6vw,5rem)}}
+@media(max-width:480px){.cw li div>*{flex:1 1 auto;padding:0 12px 0 8px;font-size:16px}.cw li div button{flex:0 1 auto;padding:0 14px}}
 @media(max-width:860px){.ct{grid-template-columns:minmax(0,1fr)}}
 .pvw{position:fixed;z-index:60;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 20px);background:var(--ink);color:#fff;padding:8px 10px 8px 16px;border-radius:3px;font-size:15px}.pvw button{border:0;min-height:40px;padding:0 14px;border-radius:3px;background:var(--peach);color:var(--ink);font-weight:500}
 
