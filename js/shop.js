@@ -56,6 +56,9 @@
     };
   })();
 
+  // A button on the front picture says that it is a product to open. The whole picture opens it, so this is only the sign
+  const sign = Object.assign(document.createElement('span'), { className: 'opens', innerHTML: '<b>View product</b><i><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></i>' });
+
   // Products are thick printed slabs in a 3D row. `pos` is the slab in front; it eases towards `goal`
   const loops = () => list.length > 4;
   const wrap = i => ((i % list.length) + list.length) % list.length;
@@ -71,7 +74,7 @@
       s.firstElementChild.style.opacity = Math.min(.5, near * .22 + far * .12);
     });
     const front = wrap(Math.round(pos));
-    if (front !== shown) { shown = front; caption(); layers.on(slabs[front]); }
+    if (front !== shown) { shown = front; caption(); layers.on(slabs[front]); slabs[front].append(sign); }
     if (was !== null) layers.lag((was - pos) * .86 * w);
     was = pos;
   }

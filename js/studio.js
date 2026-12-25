@@ -3,31 +3,36 @@
   const studio = $('studio');
   const makers = {}, made = new Set();
   const make = t => { if (made.has(t)) return; made.add(t); Promise.allSettled([fontsReady, store]).then(() => makers[t]?.()); };
+  const opened = new Set(['name']);
   const openTab = t => {
     make(t);
     const btn = $('stabs').querySelector(`[data-t="${t}"]`); if (!btn) return;
     studio.dataset.tab = t; choose($('stabs'), btn);
     $('stabs').scrollLeft = btn.offsetLeft - 80;
     studio.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
+    opened.add(t); const after = btn.nextElementSibling || btn.parentElement.firstElementChild;
+    $('nextup').dataset.to = after.dataset.t; $('nextup').querySelector('b').textContent = after.textContent;
   };
   $('stabs').addEventListener('click', e => e.target.dataset.t && openTab(e.target.dataset.t));
-  // On phones most options are out of sight, so each one is lit in turn and the row glides to it.
-  // Two rounds at most each time the row comes into view; a touch pauses it, and choosing an option ends it
-  if (lite && !calm) {
-    const row = $('stabs'), all = [...row.children]; let i = 0, left = 0, timer, wait = 0, over = false;
+  // A small nozzle prints over the options nobody has opened yet, one after another, and on phones the row glides to them.
+  // Two rounds at most each time the row comes into view; it waits while someone is busy in the maker
+  if (!calm) {
+    const row = $('stabs'), all = [...row.children], pen = Object.assign(document.createElement('i'), { className: 'pen', innerHTML: $('rvNoz').innerHTML }); let i = 0, left = 0, timer, wait = 0;
+    const stop = () => { all.forEach(b => b.classList.remove('look')); pen.remove(); };
     const next = () => {
       if (document.hidden || performance.now() < wait) return;
-      all.forEach(b => b.classList.remove('look'));
-      if (over || left-- <= 0) { clearInterval(timer); const on = row.querySelector('[aria-pressed=true]'); if (!over) row.scrollTo({ left: on.offsetLeft - row.offsetLeft - 80, behavior: 'smooth' }); return; }
-      do i = (i + 1) % all.length; while (all[i].getAttribute('aria-pressed') === 'true');
-      const b = all[i]; b.classList.add('look');
-      row.scrollTo({ left: b.offsetLeft - all[0].offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+      stop(); const todo = all.filter(b => !opened.has(b.dataset.t));
+      if (!todo.length || left-- <= 0) { clearInterval(timer); row.scrollTo({ left: row.querySelector('[aria-pressed=true]').offsetLeft - 80, behavior: 'smooth' }); return; }
+      do i = (i + 1) % all.length; while (!todo.includes(all[i]));
+      const b = all[i]; b.append(pen); b.classList.add('look');
+      row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
     };
-    const stop = () => all.forEach(b => b.classList.remove('look'));
-    row.parentElement.addEventListener('pointerdown', () => { wait = performance.now() + 6000; stop(); }, { passive: true });
-    row.addEventListener('click', e => { if (e.target.dataset.t) { over = true; clearInterval(timer); stop(); } });
-    new IntersectionObserver(([e]) => { clearInterval(timer); stop(); if (e.isIntersecting && !over) { left = (all.length - 1) * 2; timer = setInterval(next, 1900); } }, { threshold: 1, rootMargin: '-70px 0px -90px 0px' }).observe(row);
+    ['pointerdown', 'input', 'keydown'].forEach(n => studio.addEventListener(n, () => { wait = performance.now() + 6000; stop(); }, { passive: true }));
+    new IntersectionObserver(([e]) => { clearInterval(timer); stop(); if (e.isIntersecting) { left = (all.length - 1) * 2; timer = setInterval(next, 2100); } }, { threshold: 1, rootMargin: '-70px 0px -90px 0px' }).observe(row);
   }
+  // The bar under the maker leads to the next one
+  $('nextup').querySelector('.pen').innerHTML = $('rvNoz').innerHTML;
+  $('nextup').addEventListener('click', e => { openTab(e.currentTarget.dataset.to); $('stabs').parentElement.scrollIntoView(); });
   // Links such as #studio-batch open the right maker
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href*="#studio-"]'); if (!a) return;
@@ -46,7 +51,7 @@
   };
 
   // The order buttons play their click hint only while in view
-  [...studio.querySelectorAll('.tapme'), $('seeAll')].forEach(b => new IntersectionObserver(([e]) => b.classList.toggle('hint', e.isIntersecting)).observe(b));
+  [...studio.querySelectorAll('.tapme'), $('seeAll'), $('nextup')].forEach(b => new IntersectionObserver(([e]) => b.classList.toggle('hint', e.isIntersecting)).observe(b));
 
   // Reset puts one maker back to how it first opened; "Undo" brings the visitor's own version back
   const state = p => [...p.querySelectorAll('.sw,.opts')].map(g => [...g.children].findIndex(b => b.getAttribute('aria-pressed') === 'true'));

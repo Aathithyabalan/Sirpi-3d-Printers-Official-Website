@@ -173,7 +173,7 @@ const cart = (() => {
   };
   const fly = async (id, from) => {
     if (calm || !from || !Element.prototype.animate) return; const d = await store.catch(() => null), p = d?.products.find(x => x.id === id); if (!p) return;
-    const near = from.closest('li')?.querySelector('img') || from, a = near.getBoundingClientRect(), icon = document.querySelector('.bag'), ib = icon.getBoundingClientRect(), b = ib.bottom > 0 ? ib : strip.lastChild.getBoundingClientRect();
+    const near = from.closest('li')?.querySelector('img') || from, a = near.getBoundingClientRect(), icon = [...document.querySelectorAll('.bag,.dock [data-cart]')].find(e => e.offsetWidth) || strip.lastChild, ib = icon.getBoundingClientRect(), b = ib.bottom > 0 ? ib : strip.lastChild.getBoundingClientRect();
     const x = a.left + a.width / 2 - 32, y = a.top + a.height / 2 - 32, dx = b.left + b.width / 2 - 32 - x, dy = b.top + b.height / 2 - 32 - y;
     const pic = Object.assign(new Image(), { src: p.image, className: 'flyer', alt: '' }); pic.style.cssText = `left:${x}px;top:${y}px`; document.body.append(pic);
     const run = pic.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.1)', opacity: 1, offset: .22, easing: 'cubic-bezier(.5,0,.7,.4)' }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: .5 }], { duration: 720, fill: 'both' });
@@ -261,14 +261,14 @@ store.then(d => {
 
 /* Bottom bar on phones: a curved dip slides to the page you are on */
 {
-  const bar = document.querySelector('.dock'), dn = bar.firstChild, tabs = [...bar.querySelectorAll('a')], page = tabs.findIndex(a => a.hasAttribute('aria-current'));
+  const bar = document.querySelector('.dock'), dn = bar.firstChild, tabs = [...bar.querySelectorAll('a,button')], page = tabs.findIndex(a => a.hasAttribute('aria-current'));
   let at = page; // the page itself already draws this state, so the bar is right from the first moment
   const to = i => {
     if (i === at) return; tabs.forEach((a, k) => a.classList.toggle('on', k === i)); bar.classList.toggle('flat', i < 0);
     if (i >= 0) dn.style.transform = `translateX(${i * 100}%)`; at = i;
   };
   // The dip leaves for the next page the moment you tap; coming back with the phone's back button puts it right again
-  tabs.forEach((a, i) => a.addEventListener('click', e => { if (a.target !== '_blank' && !e.ctrlKey && !e.metaKey) to(i); }));
+  tabs.forEach((a, i) => a.addEventListener('click', e => { if (a.href && a.target !== '_blank' && !e.ctrlKey && !e.metaKey) to(i); }));
   addEventListener('pageshow', e => e.persisted && to(page));
   // On the home page "Make" lights up while the makers are on screen
   const studio = $('studio'); if (studio && page === 0) new IntersectionObserver(([e]) => { if (at >= 0) to(e.isIntersecting ? 2 : 0); }, { rootMargin: '-45% 0px -45% 0px' }).observe(studio);
@@ -296,7 +296,7 @@ document.querySelectorAll('[data-count]').forEach(n => {
   let was = n.textContent;
   new MutationObserver(() => {
     if (n.textContent === was) return; was = n.textContent;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) n.parentElement.querySelector('.i3').animate([{ transform: 'none' }, { transform: 'translateY(-7px)', offset: .35 }, { transform: 'translateY(2px)', offset: .7 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) n.parentElement.querySelector('.i3,.d3').animate([{ transform: 'none' }, { transform: 'translateY(-7px)', offset: .35 }, { transform: 'translateY(2px)', offset: .7 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
   }).observe(n, { childList: true, characterData: true, subtree: true });
 });
 
