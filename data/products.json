@@ -340,7 +340,10 @@
       "place": "Pondicherry",
       "text": "The detail on the statue is lovely, and it arrived well packed. It now sits in our pooja room.",
       "image": "assets/products/murugan.webp",
-      "item": "Murugan statue"
+      "item": "Murugan statue",
+      "product": "murugan-statue",
+      "rating": 5,
+      "card": "print"
     },
     {
       "sample": true,
@@ -348,7 +351,10 @@
       "place": "Chennai",
       "text": "We ordered name keychains for the whole office. Every name was right and they looked great together.",
       "image": "assets/products/name-keychains.webp",
-      "item": "Name keychains"
+      "item": "Name keychains",
+      "product": "name-keychains",
+      "rating": 5,
+      "card": "tag"
     },
     {
       "sample": true,
@@ -356,7 +362,54 @@
       "place": "Cuddalore",
       "text": "My son finally has a place for all his cars. The rack went up easily and fills the wall nicely.",
       "image": "assets/products/hot-wheels-rack.webp",
-      "item": "Hot Wheels rack"
+      "item": "Hot Wheels rack",
+      "product": "hot-wheels-rack",
+      "rating": 5,
+      "card": "slot"
+    },
+    {
+      "sample": true,
+      "name": "Customer name",
+      "place": "Villupuram",
+      "text": "My keyboard is off the desk and on the wall now. The brackets hold it firmly.",
+      "image": "assets/products/keyboard-wall-stand.webp",
+      "item": "Keyboard wall stand",
+      "product": "keyboard-wall-stand",
+      "rating": 5,
+      "card": "key"
+    },
+    {
+      "sample": true,
+      "name": "Customer name",
+      "place": "Pondicherry",
+      "text": "I gifted the Vahanam for a housewarming. Everyone asked where it came from.",
+      "image": "assets/products/rishaba-vahanam.webp",
+      "item": "Rishaba Vahanam",
+      "product": "rishaba-vahanam",
+      "rating": 5,
+      "card": "gift"
     }
-  ]
+  ],
+  "small": {
+    "assets/products/character-keychains.webp": "assets/products/small/character-keychains.webp",
+    "assets/products/hot-wheels-rack.webp": "assets/products/small/hot-wheels-rack.webp",
+    "assets/products/keyboard-wall-stand.webp": "assets/products/small/keyboard-wall-stand.webp",
+    "assets/products/murugan-printing.webp": "assets/products/small/murugan-printing.webp",
+    "assets/products/murugan.webp": "assets/products/small/murugan.webp",
+    "assets/products/name-keychains.webp": "assets/products/small/name-keychains.webp",
+    "assets/products/our-lady-white-close.webp": "assets/products/small/our-lady-white-close.webp",
+    "assets/products/our-lady-white-full.webp": "assets/products/small/our-lady-white-full.webp",
+    "assets/products/our-lady-white.webp": "assets/products/small/our-lady-white.webp",
+    "assets/products/rishaba-vahanam.webp": "assets/products/small/rishaba-vahanam.webp",
+    "assets/products/spider-keychain.webp": "assets/products/small/spider-keychain.webp",
+    "assets/products/vivekananda-full.webp": "assets/products/small/vivekananda-full.webp",
+    "assets/products/vivekananda.webp": "assets/products/small/vivekananda.webp"
+  },
+  "about": {
+    "title": "Sirpi means sculptor.",
+    "text": [
+      "சிற்பி is the Tamil word for sculptor. A sculptor takes stone away to find the shape. We build the shape up instead, one thin layer at a time.",
+      "We are a 3D printing shop in Pondicherry. We print statues, keychains and display pieces, and we personalise them for you."
+    ]
+  }
 }

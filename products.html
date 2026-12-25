@@ -9,24 +9,27 @@
 <link rel="icon" href="assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=Anek+Tamil:wght@400..800&family=Baloo+Thambi+2:wght@800&family=Luckiest+Guy&family=Racing+Sans+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link id="fontcss" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=Anek+Tamil:wght@400..800&family=Baloo+Thambi+2:wght@800&family=Luckiest+Guy&family=Racing+Sans+One&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/style.css?v=20261225">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<script src="js/loader.js?v=20261225"></script>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top shop">
   <a class="logo" href="index.html" aria-label="Sirpi 3D Printers, home"><img src="assets/logo.svg" alt="" width="116" height="47"></a>
   <form class="find" action="products.html" role="search"><input id="q" name="q" type="search" autocomplete="off" aria-label="Search products" placeholder="Search products"><button aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg></button></form>
   <button class="bag" data-cart aria-label="Open cart"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.800" aria-hidden="true"><path d="M2.500 4h3l2.600 11h10.400l2.200-8H7"/><circle cx="9.500" cy="19" r="1.500"/><circle cx="17" cy="19" r="1.500"/></svg><b data-count>0</b></button>
-  <a class="btn wa" data-wa="Hi Sirpi, I would like to order a 3D print." href="#">Chat on WhatsApp</a>
+  <a class="btn chat" aria-label="Chat on WhatsApp" data-wa="Hi Sirpi, I would like to order a 3D print." href="#"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path class="ln" pathLength="1" d="M3 21l1.400-4.700A9 9 0 1 1 7.800 19.700z"/><path class="ph" fill="currentColor" stroke="none" d="M9.200 7.600c-1.300.7-1.400 2.300-.2 4.300 1.300 2.100 3.200 3.600 5 3.800 1.200.1 2.200-.7 2.400-1.900l-2.300-1.200-1.100 1.100c-1.200-.6-2-1.500-2.500-2.600l1-1z"/></svg><span class="ltr" aria-hidden="true"><span><i style="--i:0">C</i><i style="--i:1">h</i><i style="--i:2">a</i><i style="--i:3">t</i> <i style="--i:5">o</i><i style="--i:6">n</i> <i style="--i:8">W</i><i style="--i:9">h</i><i style="--i:10">a</i><i style="--i:11">t</i><i style="--i:12">s</i><i style="--i:13">A</i><i style="--i:14">p</i><i style="--i:15">p</i></span><span><i style="--i:0">C</i><i style="--i:1">h</i><i style="--i:2">a</i><i style="--i:3">t</i> <i style="--i:5">n</i><i style="--i:6">o</i><i style="--i:7">w</i><i style="--i:8">,</i> <i style="--i:10">s</i><i style="--i:11">a</i><i style="--i:12">y</i> <i style="--i:14">h</i><i style="--i:15">i</i></span></span></a>
   <details class="menu always"><summary>Menu</summary><nav aria-label="Menu">
     <a href="index.html#shop">Products</a>
-    <a href="index.html#print">Watch it print</a>
     <a href="index.html#studio">Make your own</a>
+    <a href="index.html#print">Watch it print</a>
     <a href="index.html#offers">Offers</a>
     <a href="index.html#order">How to order</a>
     <a href="products.html">All products</a>
+    <a href="about.html">About us</a>
+    <a href="contact.html">Contact us</a>
     <a data-wa="Hi Sirpi, I would like to order a 3D print." href="#">Chat on WhatsApp</a>
   </nav></details>
   <div class="prog" aria-hidden="true"><i></i><b><svg viewBox="1270 80 164 322" aria-hidden="true"><path d="M1316 131V104q0-16 16-16h40q16 0 16 16v27" fill="none" stroke="var(--ink)" stroke-width="13"/><path d="M1336 104h32v20h-32z" fill="var(--ink)" opacity=".35"/>
@@ -42,7 +45,7 @@
       <div class="field"><label for="sort">Sort by</label><select id="sort"><option value="">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="name">Name</option></select></div>
     </div>
     <ul class="rows" id="grid"></ul>
-    <div class="none" id="none" hidden><p>Nothing matches that search. We also print custom pieces.</p><button class="btn line" id="clear">Clear search</button> <a class="btn" data-wa="Hi Sirpi, I am looking for something that is not on the website." href="#">Ask us for it</a></div>
+    <div class="none" id="none" hidden><p>Nothing matches that search. We also print custom pieces.</p><button class="btn line" id="clear">Clear search</button> <a class="btn wa" data-wa="Hi Sirpi, I am looking for something that is not on the website." href="#">Ask us for it</a></div>
   </section>
 </main>
 
@@ -51,10 +54,11 @@
     <div><img src="assets/logo.svg" alt="Sirpi" width="150" height="61"><p>Custom 3D printed products, made in Pondicherry.</p></div>
     <div><h3>Shop</h3><a href="products.html">All products</a><a href="products.html?category=statues">Statues</a><a href="products.html?category=keychains">Keychains</a><a href="products.html?category=display">Desk and display</a></div>
     <div><h3>Make</h3><a href="index.html#studio-name">Name keychain</a><a href="index.html#studio-logo">Logo keychain</a><a href="index.html#studio-stand">Keyboard stand</a><a href="index.html#studio-rack">Hot Wheels rack</a></div>
-    <div><h3>Contact</h3><a data-wa="Hi Sirpi" href="#">WhatsApp</a><span id="tel"></span><a href="https://www.instagram.com/sirpi3d/" target="_blank" rel="noopener">Instagram @sirpi3d</a></div>
+    <div><h3>Contact</h3><a data-wa="Hi Sirpi" href="#">WhatsApp</a><span id="tel"></span><a href="https://www.instagram.com/sirpi3d/" target="_blank" rel="noopener">Instagram @sirpi3d</a><a href="about.html">About us</a><a href="contact.html">Contact us</a></div>
   </div>
 </footer>
-<script src="js/common.js"></script>
-<script src="js/products.js"></script>
+<script src="js/common.js?v=20261225"></script>
+<script src="js/footer.js?v=20261225"></script>
+<script src="js/products.js?v=20261225"></script>
 </body>
 </html>

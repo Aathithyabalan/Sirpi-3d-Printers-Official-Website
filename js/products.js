@@ -5,7 +5,7 @@
   q.value = start.get('q') || ''; sort.value = start.get('sort') || '';
 
   const row = p => `
-    <li><a class="ph" href="${esc(productUrl(p))}" tabindex="-1" aria-hidden="true"><div class="pr"><div class="in"><img src="${esc(p.image)}" alt="" loading="lazy"></div></div></a>
+    <li><a class="ph" href="${esc(productUrl(p))}" tabindex="-1" aria-hidden="true"><div class="pr"><div class="in"><img src="${esc(photo(p.image))}" alt="" loading="lazy"></div></div></a>
       <div class="tx"><h2><a href="${esc(productUrl(p))}">${esc(p.name)}</a></h2><p>${esc(p.note)}</p></div>
       <b>${priceText(p)}</b><button class="btn line" data-add="${esc(p.id)}" aria-label="Add ${esc(p.name)} to cart">Add to cart</button></li>`;
   function render() {

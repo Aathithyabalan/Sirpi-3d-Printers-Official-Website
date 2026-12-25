@@ -3,36 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sirpi 3D Printers</title>
+<title>Sirpi 3D Printers | Custom 3D printing in Pondicherry</title>
 <meta name="description" content="Custom 3D printed statues, keychains and display pieces, made in Pondicherry. Order on WhatsApp.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=Anek+Tamil:wght@400..800&family=Baloo+Thambi+2:wght@800&family=Luckiest+Guy&family=Racing+Sans+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link id="fontcss" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=Anek+Tamil:wght@400..800&family=Baloo+Thambi+2:wght@800&family=Luckiest+Guy&family=Racing+Sans+One&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/style.css?v=20261225">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<script src="js/loader.js?v=20261225"></script>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="logo" href="index.html" aria-label="Sirpi 3D Printers, home"><img src="assets/logo.svg" alt="" width="116" height="47"></a>
   <nav class="nav" aria-label="Main">
     <a href="index.html#shop">Products</a>
-    <a href="index.html#print">Watch it print</a>
     <a href="index.html#studio">Make your own</a>
     <a href="index.html#offers">Offers</a>
     <a href="index.html#order">How to order</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
   </nav>
   <button class="bag" data-cart aria-label="Open cart"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.800" aria-hidden="true"><path d="M2.500 4h3l2.600 11h10.400l2.200-8H7"/><circle cx="9.500" cy="19" r="1.500"/><circle cx="17" cy="19" r="1.500"/></svg><b data-count>0</b></button>
-  <a class="btn wa" data-wa="Hi Sirpi, I would like to order a 3D print." href="#">Chat on WhatsApp</a>
+  <a class="btn chat" aria-label="Chat on WhatsApp" data-wa="Hi Sirpi, I would like to order a 3D print." href="#"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path class="ln" pathLength="1" d="M3 21l1.400-4.700A9 9 0 1 1 7.800 19.700z"/><path class="ph" fill="currentColor" stroke="none" d="M9.200 7.600c-1.300.7-1.400 2.300-.2 4.300 1.300 2.100 3.200 3.600 5 3.800 1.200.1 2.200-.7 2.400-1.900l-2.300-1.200-1.100 1.100c-1.200-.6-2-1.500-2.500-2.600l1-1z"/></svg><span class="ltr" aria-hidden="true"><span><i style="--i:0">C</i><i style="--i:1">h</i><i style="--i:2">a</i><i style="--i:3">t</i> <i style="--i:5">o</i><i style="--i:6">n</i> <i style="--i:8">W</i><i style="--i:9">h</i><i style="--i:10">a</i><i style="--i:11">t</i><i style="--i:12">s</i><i style="--i:13">A</i><i style="--i:14">p</i><i style="--i:15">p</i></span><span><i style="--i:0">C</i><i style="--i:1">h</i><i style="--i:2">a</i><i style="--i:3">t</i> <i style="--i:5">n</i><i style="--i:6">o</i><i style="--i:7">w</i><i style="--i:8">,</i> <i style="--i:10">s</i><i style="--i:11">a</i><i style="--i:12">y</i> <i style="--i:14">h</i><i style="--i:15">i</i></span></span></a>
   <details class="menu"><summary>Menu</summary><nav aria-label="Menu">
     <a href="index.html#shop">Products</a>
-    <a href="index.html#print">Watch it print</a>
     <a href="index.html#studio">Make your own</a>
+    <a href="index.html#print">Watch it print</a>
     <a href="index.html#offers">Offers</a>
     <a href="index.html#order">How to order</a>
     <a href="products.html">All products</a>
+    <a href="about.html">About us</a>
+    <a href="contact.html">Contact us</a>
     <a data-wa="Hi Sirpi, I would like to order a 3D print." href="#">Chat on WhatsApp</a>
   </nav></details>
   <div class="prog" aria-hidden="true"><i></i><b><svg viewBox="1270 80 164 322" aria-hidden="true"><path d="M1316 131V104q0-16 16-16h40q16 0 16 16v27" fill="none" stroke="var(--ink)" stroke-width="13"/><path d="M1336 104h32v20h-32z" fill="var(--ink)" opacity=".35"/>
@@ -43,8 +47,8 @@
 <main id="main">
   <section class="hero">
     <div class="intro">
-      <h1>Sirpi means sculptor. Ours prints.</h1>
-      <p>Statues, keychains and display pieces, 3D printed in Pondicherry and personalised for you.</p>
+      <h1>Custom 3D printing in Pondicherry</h1>
+      <p>We 3D print statues, name keychains, racks and display pieces. Pick one, or send us your own idea.</p>
       <div class="cta"><a class="btn" href="#shop">See the products</a><a class="btn line" href="#studio">Make your own</a></div>
     </div>
     <div class="floor">
@@ -76,52 +80,17 @@
     </div>
   </section>
 
-  <div class="ticker marquee"><div class="track" id="ticker"></div></div>
-
-  <section class="band" id="shop">
-    <div class="title"><h2>Pick a slice of the shelf</h2><p>Open any strip to see the piece. Add it to your cart or make it yours.</p></div>
-    <div class="tabs" id="tabs" role="group" aria-label="Filter products"></div>
-    <div class="slices" id="slices"></div>
-    <p id="status" role="status"></p>
-    <a class="go" href="products.html">See all products</a>
-  </section>
-
-  <section class="printer" id="print">
-    <div class="title"><h2>Watch your name get printed</h2><p>These are the moves a real 3D printer makes: back and forth to fill, around the edge to finish, one layer on top of the other.</p></div>
-    <div class="bed" id="bed">
-      <canvas id="bedCanvas" role="img" aria-label="A name being 3D printed layer by layer"></canvas>
-      <div class="gantry" id="gantry"></div>
-      <div class="tip" id="tip"><svg viewBox="1270 80 164 322" aria-hidden="true"><path d="M1316 131V104q0-16 16-16h40q16 0 16 16v27" fill="none" stroke="var(--ink)" stroke-width="13"/><path d="M1336 104h32v20h-32z" fill="var(--ink)" opacity=".35"/>
+  <div class="ticker marquee"><div class="raw" aria-hidden="true"><div class="track" id="tickerRaw"></div></div><div class="inked"><div class="track" id="ticker"></div></div><b aria-hidden="true"><svg viewBox="1270 80 164 322" aria-hidden="true"><path d="M1316 131V104q0-16 16-16h40q16 0 16 16v27" fill="none" stroke="var(--ink)" stroke-width="13"/><path d="M1336 104h32v20h-32z" fill="var(--ink)" opacity=".35"/>
 <path d="M1281 139h143v26h-10v114h10v20h-143v-20h10V165h-10z" fill="#fff" stroke="var(--ink)" stroke-width="12" stroke-linejoin="round"/>
 <path d="M1291 171h42v106h-42zM1371 171h42v106h-42z" fill="var(--ink)"/><path d="M1301 171v106M1403 171v106" stroke="#fff" stroke-width="5" opacity=".55"/>
-<path d="M1311 311h82v34l-36 47h-10l-36-47z" fill="var(--fil)" stroke="var(--ink)" stroke-width="12" stroke-linejoin="round"/></svg></div>
-    </div>
-    <div class="desk">
-      <div class="nm"><label for="pName">Name</label><input id="pName" maxlength="10" value="Kavin" autocomplete="off" spellcheck="false"></div>
-      <div><span class="lab">Filament</span><div class="sw" id="pCol" role="group" aria-label="Filament colour"></div></div>
-      <div class="read"><span class="lab">Layer</span><b id="pLayer">1 of 11</b></div>
-      <div class="acts"><button class="btn line" id="pAgain">Print again</button><a class="btn white" id="pSpin" href="#studio-name">Spin it in 3D</a></div>
-    </div>
-  </section>
+<path d="M1311 311h82v34l-36 47h-10l-36-47z" fill="var(--fil)" stroke="var(--ink)" stroke-width="12" stroke-linejoin="round"/></svg></b></div>
 
-  <section class="band" id="offers">
-    <div class="title"><h2>Offers</h2><div class="arrows"><button id="oPrev" aria-label="Previous offer">←</button><button id="oNext" aria-label="Next offer">→</button></div></div>
-    <div class="offers" id="offers-view"><div class="otrack" id="offerGrid"></div></div>
-  </section>
-
-  <section class="stack" aria-label="What we print">
-    <article class="panel p1">
-      <div><h2>Statues with every fold and bead</h2><p>Figures for the pooja room, the prayer corner or the shelf. Tell us the size and finish you want.</p><ul><li><a href="products.html?category=statues">See all statues</a></li><li><a href="product.html?id=rishaba-vahanam">Rishaba Vahanam, ₹849</a></li></ul></div>
-      <div class="pr"><div class="in"><img src="assets/products/murugan-printing.webp" alt="A Murugan statue part-way through printing" loading="lazy"></div></div>
-    </article>
-    <article class="panel p2">
-      <div><h2>Keychains from ₹89</h2><p>Characters, logos and names. Order one, or a set for the whole office.</p><ul><li><a href="products.html?category=keychains">See all keychains</a></li><li><a href="#studio-batch">Paste your team list</a></li></ul></div>
-      <div class="pr"><div class="in"><img src="assets/products/name-keychains.webp" alt="Name keychains in orange and blue" loading="lazy"></div></div>
-    </article>
-    <article class="panel p3">
-      <div><h2>A parking spot for every car</h2><p>Honeycomb racks for Hot Wheels, and wall brackets for keyboards.</p><ul><li><a href="#studio-rack">Plan your rack</a></li><li><a href="#studio-stand">Try the keyboard stand</a></li></ul></div>
-      <div class="pr"><div class="in"><img src="assets/products/hot-wheels-rack.webp" alt="Honeycomb rack filled with toy cars" loading="lazy"></div></div>
-    </article>
+  <section class="band" id="shop">
+    <div class="title"><h2>Spin through the shelf</h2><p>Drag, swipe or use the arrows. Every piece is printed to order in Pondicherry.</p></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Filter products"></div>
+    <div class="spin" id="slices" role="group" aria-roledescription="carousel" aria-label="Products" tabindex="0"></div>
+    <div class="front" id="front"></div>
+    <p id="status" role="status"></p>
   </section>
 
   <section class="studio" id="studio" data-tab="name">
@@ -147,7 +116,7 @@
         </div>
         <fieldset><legend>Lettering</legend><div class="opts" id="cFont"></div></fieldset>
         <fieldset><legend>Add a shape</legend><div class="opts" id="cSym"></div></fieldset>
-        <a class="btn big" id="kcOrder" href="#order">Order this keychain</a>
+        <a class="btn big wa" id="kcOrder" href="#order">Order this keychain</a>
       </div>
       <div class="bench" id="bench"><div class="kc" id="kc" role="img"></div></div>
     </div>
@@ -158,9 +127,11 @@
         <label for="lFile">Your picture</label>
         <input type="file" id="lFile" accept="image/*">
         <p class="count" id="lNote" role="status"></p>
+        <fieldset><legend>Shape</legend><div class="opts" id="lShape"></div></fieldset>
+        <div id="lCutRow" hidden><label for="lCut" style="margin-top:14px">How much to remove</label><input type="range" id="lCut" min="0" max="100" value="50"></div>
         <fieldset><legend>Base</legend><div class="sw" id="lBase"></div></fieldset>
         <fieldset><legend>Thickness</legend><div class="opts" id="lThick"></div></fieldset>
-        <a class="btn big" id="lOrder" href="#order">Order this keychain</a>
+        <a class="btn big wa" id="lOrder" href="#order">Order this keychain</a>
         <small>Attach the same picture in the WhatsApp chat.</small>
       </div>
       <div class="bench" id="lBench"><div class="obj" id="lObj" role="img" aria-label="3D preview of your logo keychain"></div></div>
@@ -173,7 +144,7 @@
         <input type="range" id="sTilt" min="10" max="65" value="35">
         <fieldset><legend>Bracket colour</legend><div class="sw" id="sCol"></div></fieldset>
         <button class="btn line" id="sLift" aria-pressed="false">Lift the keyboard off</button>
-        <a class="btn big" id="sOrder" href="#order">Order these brackets</a>
+        <a class="btn big wa" id="sOrder" href="#order">Order these brackets</a>
       </div>
       <div class="bench" id="sBench"><div class="obj" id="sObj" role="img" aria-label="3D preview of a keyboard on two wall brackets"></div></div>
     </div>
@@ -192,52 +163,97 @@ Surya
 நிலா</textarea>
         <p class="count" id="bCount" role="status"></p>
         <fieldset><legend>Colours</legend><div class="opts" id="bMix"></div></fieldset>
-        <a class="btn big" id="bOrder" href="#order">Order this set</a>
+        <a class="btn big wa" id="bOrder" href="#order">Order this set</a>
       </div>
       <div class="wall" id="wall"></div>
     </div>
 
     <div class="maker" data-panel="rack" hidden>
       <div class="form">
-        <p>Size the rack to your wall. Tap a slot to park a car or drive it away.</p>
+        <p>Drag to look around. Tap a slot to park a car or take it out.</p>
+        <fieldset><legend>Slot shape</legend><div class="opts" id="rCell"></div></fieldset>
         <label for="rCols">Columns <output id="oCols"></output></label>
         <input type="range" id="rCols" min="2" max="8" value="5">
         <label for="rRows">Tallest column <output id="oRows"></output></label>
         <input type="range" id="rRows" min="2" max="9" value="6">
         <fieldset><legend>Outline</legend><div class="opts" id="rShape"></div></fieldset>
+        <fieldset><legend>Rack colour</legend><div class="sw" id="rTone"></div></fieldset>
+        <button type="button" class="btn line" id="rFill">Fill or empty every slot</button>
         <p class="count" id="rCount" role="status"></p>
-        <a class="btn big" id="rOrder" href="#order">Ask for this rack</a>
+        <a class="btn big wa" id="rOrder" href="#order">Ask for this rack</a>
       </div>
-      <div class="garage"><svg id="rack" role="group" aria-label="Rack slots"></svg></div>
+      <div class="garage" id="garage"><canvas id="rack" tabindex="0" role="application" aria-label="3D rack. Use the arrow keys to choose a slot and Enter to park a car."></canvas><p>Loading the 3D rack</p><img src="assets/products/hot-wheels-rack.webp" alt="Honeycomb rack filled with toy cars" loading="lazy"></div>
     </div>
     <p class="fine">These are on-screen previews. We confirm the final shape, colours and price on WhatsApp.</p>
   </section>
-
-  <section class="voices" id="reviews">
-    <div class="tiles" id="vTiles"></div>
-    <div class="say">
-      <h2>What customers say</h2>
-      <blockquote id="vText"></blockquote>
-      <p class="by" id="vBy"></p>
-      <p class="sample" id="vSample">Sample text, replace with a real review</p>
-      <div class="vnav"><button id="vPrev" aria-label="Previous review">←</button><button id="vNext" aria-label="Next review">→</button><span id="vPos"></span><a class="go" data-wa="Hi Sirpi, here is my review: " href="#">Send your review</a></div>
+  <section class="printer" id="print">
+    <div class="title"><h2>Watch your name get printed</h2><p>These are the moves a real 3D printer makes: back and forth to fill, around the edge to finish, one layer on top of the other.</p></div>
+    <div class="bed" id="bed">
+      <canvas id="bedCanvas" role="img" aria-label="A name being 3D printed layer by layer"></canvas>
+      <div class="gantry" id="gantry"></div>
+      <div class="tip" id="tip"><svg viewBox="1270 80 164 322" aria-hidden="true"><path d="M1316 131V104q0-16 16-16h40q16 0 16 16v27" fill="none" stroke="var(--ink)" stroke-width="13"/><path d="M1336 104h32v20h-32z" fill="var(--ink)" opacity=".35"/>
+<path d="M1281 139h143v26h-10v114h10v20h-143v-20h10V165h-10z" fill="#fff" stroke="var(--ink)" stroke-width="12" stroke-linejoin="round"/>
+<path d="M1291 171h42v106h-42zM1371 171h42v106h-42z" fill="var(--ink)"/><path d="M1301 171v106M1403 171v106" stroke="#fff" stroke-width="5" opacity=".55"/>
+<path d="M1311 311h82v34l-36 47h-10l-36-47z" fill="var(--fil)" stroke="var(--ink)" stroke-width="12" stroke-linejoin="round"/></svg></div>
+    </div>
+    <div class="desk">
+      <div class="nm"><label for="pName">Name</label><input id="pName" maxlength="10" value="Kavin" autocomplete="off" spellcheck="false"></div>
+      <div><span class="lab">Filament</span><div class="sw" id="pCol" role="group" aria-label="Filament colour"></div></div>
+      <div class="read"><span class="lab">Layer</span><b id="pLayer">1 of 11</b></div>
+      <div class="acts"><button class="btn line" id="pAgain">Print again</button><a class="btn white" id="pSpin" href="#studio-name">Spin it in 3D</a></div>
     </div>
   </section>
 
-  <section class="band" id="order">
-    <div class="title"><h2>From chat to doorstep in three steps</h2></div>
-    <ol class="steps">
-      <li><h3>Send your pick</h3><p>Fill the cart or design a piece. It opens as a ready WhatsApp message.</p></li>
-      <li><h3>Agree the details</h3><p>We reply with the price, finish and delivery.</p></li>
-      <li><h3>We print and send it</h3><p>Made with passion, delivered to you.</p></li>
+  <section class="band" id="offers">
+    <div class="title"><h2>Offers</h2><div class="arrows"><button id="oPrev" aria-label="Previous offer">←</button><button id="oNext" aria-label="Next offer">→</button></div></div>
+    <div class="offers" id="offers-view"><div class="otrack" id="offerGrid"></div></div>
+  </section>
+
+  <!-- statues: a magnifier roams over the carving -->
+  <section class="macro" id="macro">
+    <h2><span>Every <br>fold.</span> <span>Every <br>bead.</span></h2>
+    <div class="idol" id="idol"><img src="assets/products/murugan-cut.webp" srcset="assets/products/small/murugan-cut.webp 420w, assets/products/murugan-cut.webp 760w" sizes="(max-width:860px) 180px, 330px" alt="Copper-tone Murugan statue" width="760" height="2038" loading="lazy" decoding="async"><div class="loupe" id="loupe" aria-hidden="true"><img src="assets/products/murugan-cut.webp" alt="" decoding="async" loading="lazy"></div></div>
+    <p>Statues for the pooja room, the prayer corner or the shelf. Tell us the size and finish you want.</p>
+    <div class="lk"><a href="products.html?category=statues">See all statues</a><a href="product.html?id=rishaba-vahanam">Rishaba Vahanam, ₹849</a></div>
+  </section>
+
+  <!-- keychains: names hang from a rail and swing -->
+  <section class="hangs" id="hangs">
+    <div class="rod" id="rod" aria-hidden="true"></div>
+    <div class="ft"><h2>Keychains from <b>₹89</b></h2><div><p>Characters, logos and names. Order one, or a set for the whole office.</p><div class="lk"><a href="products.html?category=keychains">See all keychains</a><a href="#studio-batch">Paste your team list</a></div></div></div>
+  </section>
+
+
+  <section class="talk" id="reviews">
+    <div class="lead"><h2>What customers say</h2><div class="arrows"><button type="button" id="rvPrev" aria-label="Previous review">←</button><button type="button" id="rvNext" aria-label="Next review">→</button></div></div>
+    <div class="wallet" id="wallet" tabindex="0" role="group" aria-label="Customer reviews"></div>
+    <template id="rvNoz"><svg viewBox="1270 80 164 322" aria-hidden="true"><path d="M1316 131V104q0-16 16-16h40q16 0 16 16v27" fill="none" stroke="var(--ink)" stroke-width="13"/><path d="M1336 104h32v20h-32z" fill="var(--ink)" opacity=".35"/>
+<path d="M1281 139h143v26h-10v114h10v20h-143v-20h10V165h-10z" fill="#fff" stroke="var(--ink)" stroke-width="12" stroke-linejoin="round"/>
+<path d="M1291 171h42v106h-42zM1371 171h42v106h-42z" fill="var(--ink)"/><path d="M1301 171v106M1403 171v106" stroke="#fff" stroke-width="5" opacity=".55"/>
+<path d="M1311 311h82v34l-36 47h-10l-36-47z" fill="var(--fil)" stroke="var(--ink)" stroke-width="12" stroke-linejoin="round"/></svg></template>
+  </section>
+
+  <section class="trip" id="order">
+    <h2>From chat to doorstep</h2>
+    <canvas id="trip" aria-hidden="true"></canvas>
+    <ol class="legs" id="legs">
+      <li><button><b>Send your pick</b>Fill the cart or design a piece. It opens as a ready WhatsApp message.</button></li>
+      <li><button><b>Agree and print</b>We reply with the price, finish and delivery, then the printer starts.</button></li>
+      <li><button><b>At your door</b>Packed and sent. Made with passion, delivered to you.</button></li>
     </ol>
   </section>
 
-  <section class="close">
-    <h2>Got an idea? We will print it.</h2>
-    <p>Tell us what you have in mind and we will tell you how we can make it.</p>
-    <a class="btn white" data-wa="Hi Sirpi, I have an idea for a custom 3D print." href="#">Start a WhatsApp chat</a>
-    <svg class="coil" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 200H1440V180H0V160H1440V140H0V120H1440V100H0V80H1440V60H0V40H1440"/></svg>
+  <section class="close" id="idea">
+    <div>
+      <h2>Draw your idea. We will print it.</h2>
+      <p>Sketch anything on the print bed and watch it rise. Then send it to us on WhatsApp.</p>
+      <div class="acts2"><a class="btn wa" id="padSend" data-wa="Hi Sirpi, I have an idea for a custom 3D print." href="#">Start a WhatsApp chat</a><button class="btn clear" id="padClear" hidden>Clear</button></div>
+      <p class="note" id="padNote" role="status"></p>
+    </div>
+    <div class="pad" id="pad"><div class="bed3" id="padBed"></div><b id="padNoz" aria-hidden="true"><svg viewBox="1270 80 164 322" aria-hidden="true"><path d="M1316 131V104q0-16 16-16h40q16 0 16 16v27" fill="none" stroke="var(--ink)" stroke-width="13"/><path d="M1336 104h32v20h-32z" fill="var(--ink)" opacity=".35"/>
+<path d="M1281 139h143v26h-10v114h10v20h-143v-20h10V165h-10z" fill="#fff" stroke="var(--ink)" stroke-width="12" stroke-linejoin="round"/>
+<path d="M1291 171h42v106h-42zM1371 171h42v106h-42z" fill="var(--ink)"/><path d="M1301 171v106M1403 171v106" stroke="#fff" stroke-width="5" opacity=".55"/>
+<path d="M1311 311h82v34l-36 47h-10l-36-47z" fill="var(--fil)" stroke="var(--ink)" stroke-width="12" stroke-linejoin="round"/></svg></b><button class="btn white" id="padStart" hidden>Draw yours</button></div>
   </section>
 </main>
 
@@ -246,13 +262,19 @@ Surya
     <div><img src="assets/logo.svg" alt="Sirpi" width="150" height="61"><p>Custom 3D printed products, made in Pondicherry.</p></div>
     <div><h3>Shop</h3><a href="products.html">All products</a><a href="products.html?category=statues">Statues</a><a href="products.html?category=keychains">Keychains</a><a href="products.html?category=display">Desk and display</a></div>
     <div><h3>Make</h3><a href="index.html#studio-name">Name keychain</a><a href="index.html#studio-logo">Logo keychain</a><a href="index.html#studio-stand">Keyboard stand</a><a href="index.html#studio-rack">Hot Wheels rack</a></div>
-    <div><h3>Contact</h3><a data-wa="Hi Sirpi" href="#">WhatsApp</a><span id="tel"></span><a href="https://www.instagram.com/sirpi3d/" target="_blank" rel="noopener">Instagram @sirpi3d</a></div>
+    <div><h3>Contact</h3><a data-wa="Hi Sirpi" href="#">WhatsApp</a><span id="tel"></span><a href="https://www.instagram.com/sirpi3d/" target="_blank" rel="noopener">Instagram @sirpi3d</a><a href="about.html">About us</a><a href="contact.html">Contact us</a></div>
   </div>
 </footer>
-<script src="js/common.js"></script>
-<script src="js/hero.js"></script>
-<script src="js/shop.js"></script>
-<script src="js/print.js"></script>
-<script src="js/studio.js"></script>
+<script src="js/common.js?v=20261225"></script>
+<script src="js/footer.js?v=20261225"></script>
+<script src="js/hero.js?v=20261225"></script>
+<script src="js/shop.js?v=20261225"></script>
+<script src="js/print.js?v=20261225"></script>
+<script src="js/cutout.js?v=20261225"></script>
+<script src="js/studio.js?v=20261225"></script>
+<script src="js/rack.js?v=20261225"></script>
+<script src="js/showcase.js?v=20261225"></script>
+<script src="js/trip.js?v=20261225"></script>
+<script src="js/idea.js?v=20261225"></script>
 </body>
 </html>

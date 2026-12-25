@@ -18,18 +18,20 @@
   const loadStatue = key => art[key] ||= new Promise((ok, no) => {
     const img = new Image();
     img.onload = () => {
-      const h = lite ? 500 : 1000, w = Math.round(h * img.naturalWidth / img.naturalHeight);
-      const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d', { willReadFrequently: true });
+      const h = lite ? 800 : 1300, w = Math.round(h * img.naturalWidth / img.naturalHeight);
+      const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d');
       g.drawImage(img, 0, 0, w, h);
-      const px = g.getImageData(0, 0, w, h), edges = [];
-      for (let k = 0; k < 250; k++) {
-        const y = Math.floor(k * h / 250); let a = -1, b = -1;
-        for (let x = 0; x < w; x += 2) if (px.data[(y * w + x) * 4 + 3] > 90) { if (a < 0) a = x; b = x + 2; }
-        edges.push(a < 0 ? [.45, .55] : [a / w, b / w]);
+      // Where the statue starts and ends on each row, read from a tiny copy
+      const sw = 100, sh = 250, tiny = Object.assign(document.createElement('canvas'), { width: sw, height: sh }), m = tiny.getContext('2d', { willReadFrequently: true });
+      m.drawImage(c, 0, 0, sw, sh); const px = m.getImageData(0, 0, sw, sh).data, edges = [];
+      for (let y = 0; y < sh; y++) {
+        let a = -1, b = -1;
+        for (let x = 0; x < sw; x++) if (px[(y * sw + x) * 4 + 3] > 90) { if (a < 0) a = x; b = x + 1; }
+        edges.push(a < 0 ? [.45, .55] : [a / sw, b / sw]);
       }
       const ghost = Object.assign(document.createElement('canvas'), { width: w, height: h }), q = ghost.getContext('2d');
       q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#17309f'; q.fillRect(0, 0, w, h);
-      ok({ w, h, px, edges, ghost, plain: c, tints: {} });
+      ok({ w, h, edges, ghost, plain: c, tints: {} });
     };
     img.onerror = no; img.src = `assets/hero/${key}.webp`;
   });
@@ -37,12 +39,11 @@
     if (!hex) return a.plain;
     if (a.tints[hex]) return a.tints[hex];
     const c = Object.assign(document.createElement('canvas'), { width: a.w, height: a.h }), g = c.getContext('2d');
-    const out = g.createImageData(a.w, a.h), s = a.px.data, d = out.data, [R, G, B] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-    for (let i = 0; i < s.length; i += 4) {
-      const l = Math.min(1, (s[i] * .3 + s[i + 1] * .59 + s[i + 2] * .11) / 255 * light);
-      d[i] = R * l; d[i + 1] = G * l; d[i + 2] = B * l; d[i + 3] = s[i + 3];
-    }
-    g.putImageData(out, 0, 0);
+    // Grey it, brighten it, then multiply by the filament colour, all on the graphics canvas
+    const lay = (mode, fill) => { g.globalCompositeOperation = mode; g.fillStyle = fill; g.fillRect(0, 0, a.w, a.h); };
+    g.drawImage(a.plain, 0, 0); lay('saturation', '#808080');
+    if (light > 1) { const v = Math.round(255 * (1 - 1 / light)); lay('color-dodge', `rgb(${v},${v},${v})`); }
+    lay('multiply', hex); g.globalCompositeOperation = 'destination-in'; g.drawImage(a.plain, 0, 0);
     return a.tints[hex] = c;
   }
   const copy = (to, from) => { to.width = from.width; to.height = from.height; to.getContext('2d').drawImage(from, 0, 0); };
@@ -86,10 +87,13 @@
       left = pad + (s.clientWidth - vb[2] * k) / 2 + (a.x + a.width + gap / 2 - vb[0]) * k;
     });
     geo.left = left - geo.W / 2;
-    figure.style.transform = `translate3d(${geo.left}px,0,0)`;
+    figure.style.transform = `translate3d(${geo.left}px,0,0)`;    stage.classList.add('laid'); // the word stays hidden until it has been placed
   }
+  let sized = '', lettersIn = false;
   async function layout() {
     const a = await loadStatue(who);
+    // Measuring the big word is slow, so it is only done again when something about it has changed
+    const now = [who, lang, stage.clientWidth, stage.clientHeight, lettersIn].join(); if (now === sized) return draw(); sized = now;
     geo.stage = stage.clientWidth; geo.H = stage.clientHeight - 104; geo.W = geo.H * a.w / a.h; geo.top = 104;
     figure.style.width = geo.W + 'px'; figure.style.height = geo.H + 'px';
     fitWord(); draw();
@@ -135,14 +139,8 @@
   $('pick').addEventListener('click', e => { if (e.target.dataset.s) { stopTour(); show(e.target.dataset.s, 0); } });
   $('fil').addEventListener('click', e => { if (e.target.dataset.i) { stopTour(); show(who, +e.target.dataset.i); } });
 
-  // Get the other colours ready while the browser is idle, so switching never stutters
-  const idle = window.requestIdleCallback || (f => setTimeout(f, 300));
-  const later = filaments.slice(1).flatMap(f => Object.keys(statues).map(k => [k, f.fil])).sort((a, b) => (a[0] > b[0]) - (a[0] < b[0]));
-  const warm = () => { const n = later.shift(); if (n) loadStatue(n[0]).then(a => { tinted(a, n[1], statues[n[0]].light); setTimeout(() => idle(warm), 120); }); };
-  setTimeout(() => idle(warm), 1500);
-
-  lang = 'en'; show('murugan', 0, .35); // show() swaps the language, so the first print is Tamil
-  fontsReady.then(layout);
+  lang = 'en'; (window.opened || Promise.resolve()).then(() => show('murugan', 0, .35)); // show() swaps the language, so the first print is Tamil
+  fontsReady.then(() => { lettersIn = true; layout(); });
   new ResizeObserver(layout).observe(stage);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !held) run(); }).observe(stage);
 }

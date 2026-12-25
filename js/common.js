@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lite = matchMedia('(max-width: 860px)').matches; // fewer 3D layers on phones and tablets
 
 let whatsapp = '917397044104';
 const waLink = text => `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
@@ -21,16 +22,10 @@ const shapes = {
   Bolt: 'M46 0 6 52H34L22 92 70 34H42L56 0Z'
 };
 
+// Letter widths come from a spare canvas, so measuring never makes the page lay itself out again
 const measure = (() => {
-  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  s.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden';
-  const t = document.createElementNS(s.namespaceURI, 'text');
-  s.append(t); document.body.append(s);
-  return (text, font) => {
-    t.setAttribute('style', `font:800 100px ${font},sans-serif`);
-    t.textContent = text;
-    return t.getComputedTextLength();
-  };
+  const g = document.createElement('canvas').getContext('2d');
+  return (text, font) => { g.font = `800 100px ${font},sans-serif`; return g.measureText(text).width; };
 })();
 
 // Drawing parts shared by the big 3D keychain and the small flat ones
@@ -54,13 +49,66 @@ function flatKeychain(raw, color, base = '#23252e') {
   return `<svg viewBox="${p.viewBox}" role="img" aria-label="${esc(raw)} keychain">${out}${p.face(color)}</svg>`;
 }
 
-const fontsReady = Promise.allSettled(['"Luckiest Guy"', '"Baloo Thambi 2"', '"Racing Sans One"', '"Anek Tamil"']
-  .flatMap(f => [document.fonts.load(`800 100px ${f}`, 'Aa'), document.fonts.load(`800 100px ${f}`, 'சிற்பி')]));
+// The font list loads without holding up the page; anything that measures letters waits for it here
+const fontSheet = new Promise(done => { const l = $('fontcss'); if (!l || l.media !== 'print') return done(); l.addEventListener('load', done); l.addEventListener('error', done); setTimeout(done, 4000); });
+const fontsReady = fontSheet.then(() => Promise.allSettled(['"Luckiest Guy"', '"Baloo Thambi 2"', '"Racing Sans One"', '"Anek Tamil"']
+  .flatMap(f => [document.fonts.load(`800 100px ${f}`, 'Aa'), document.fonts.load(`800 100px ${f}`, 'சிற்பி')])));
 
-const store = fetch('data/products.json', { cache: 'no-cache' }).then(r => {
+// Builds a section shortly before it is needed. Jobs run one at a time in spare moments, never two in one frame
+const idle = window.requestIdleCallback ? (f, timeout) => requestIdleCallback(f, { timeout }) : f => setTimeout(f, 60);
+const jobs = []; let busy = false;
+const work = () => { if (busy || !jobs.length) return; busy = true; idle(() => { const j = jobs.shift(); try { j(); } catch (e) { console.error(e); } setTimeout(() => { busy = false; work(); }, 40); }, 140); };
+const waiting = new Set();
+const near = (el, job, gap = 1500) => {
+  // Whatever someone is about to see goes first; the idle queue below waits behind it
+  const go = soon => { if (!waiting.delete(go)) return; io.disconnect(); jobs[soon ? 'unshift' : 'push'](job); work(); };
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) go(true); }, { rootMargin: gap + 'px 0px' });
+  waiting.add(go); io.observe(el);
+};
+let moved = -999; addEventListener('scroll', () => moved = performance.now(), { passive: true });
+// Once the page has settled, the rest is prepared one piece at a time while nobody is scrolling, so nothing is built mid-swipe
+if (!navigator.connection?.saveData) {
+  addEventListener('load', () => setTimeout(function next() {
+    const [go] = waiting; if (!go) return;
+    if (performance.now() - moved > 250) go();
+    setTimeout(next, 350);
+  }, 900));
+}
+
+// Loads pictures into { name: image }, unpacked in the background where the browser can do that
+const sprite = async src => {
+  try { return await createImageBitmap(await (await fetch(src)).blob()); }
+  catch { const i = new Image(); i.src = src; await i.decode().catch(() => {}); return i; }
+};
+const sprites = list => Promise.all(Object.entries(list).map(async ([n, src]) => [n, await sprite(src)])).then(Object.fromEntries);
+// Phones with little memory or few cores start with simpler drawing
+const weak = lite && ((navigator.deviceMemory || 4) <= 2 || (navigator.hardwareConcurrency || 8) <= 4);
+// Moves a canvas scene only while it is on screen, and draws it less finely if the phone cannot keep up
+const animate = (el, frame, coarser) => {
+  let on = false, id = 0, last = 0, n = 0, sum = 0, skip = false;
+  const tick = now => {
+    id = 0; if (!on) return;
+    // On phones a scene draws every second frame while the page is being scrolled, which leaves room for the scroll itself
+    if (lite && now - moved < 120 && (skip = !skip)) { id = requestAnimationFrame(tick); return; }
+    const dt = now - last; last = now;
+    if (dt < 100 && now - moved > 200) { sum += dt; if (++n === 45) { if (sum / n > 23) coarser?.(); n = sum = 0; } }
+    frame(Math.min(50, dt)); id = requestAnimationFrame(tick);
+  };
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !id) { last = performance.now(); id = requestAnimationFrame(tick); } }, { rootMargin: '-40px 0px' }).observe(el);
+};
+
+// The admin panel can show its unpublished draft on the real pages: ?preview=1 switches it on for this tab only
+if (new URLSearchParams(location.search).has('preview')) sessionStorage.sirpiPreview = 1;
+const previewing = !!sessionStorage.sirpiPreview;
+const draft = () => new Promise((ok, no) => { const r = indexedDB.open('sirpi', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onerror = no; r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('preview'); q.onsuccess = () => q.result ? ok(q.result) : no(Error('no draft')); q.onerror = no; }; });
+const published = () => fetch('data/products.json', { cache: 'no-cache' }).then(r => {
   if (!r.ok) throw Error(r.status);
   return r.json();
-}).then(d => { whatsapp = d.store.whatsapp; return d; });
+});
+const store = (previewing ? draft().catch(published) : published()).then(d => { whatsapp = d.store.whatsapp; smaller = d.small || {}; return d; });
+// Phones get a lighter copy of a photo when the list has one
+let smaller = {};
+const photo = src => (lite && smaller[src]) || src;
 
 const wire = () => document.querySelectorAll('[data-wa]').forEach(a => setWa(a, a.dataset.wa));
 const rupees = n => '₹' + Number(n).toLocaleString('en-IN');
@@ -69,7 +117,6 @@ const loadError = () => location.protocol === 'file:'
   ? 'Products load from a JSON file, so this page has to be opened through a web server.'
   : 'The products did not load. Refresh the page to try again.';
 
-const lite = matchMedia('(max-width: 860px)').matches; // fewer 3D layers on phones and tablets
 const priceText = p => p.price == null ? 'Price on request' : rupees(p.price);
 
 /* ---------- Cart, kept in this browser and sent as one WhatsApp message ---------- */
@@ -114,7 +161,7 @@ const cart = (() => {
       <ul>${rows.map(r => `<li><img src="${esc(r.p.image)}" alt=""><div><a href="${esc(productUrl(r.p))}">${esc(r.p.name)}</a>
         ${r.opts.map(o => `<small>${esc(o[0])}: ${esc(o[1])}</small>`).join('')}
         <div class="line"><span class="qty"><button data-step="-1" data-i="${r.i}" aria-label="One less ${esc(r.p.name)}">−</button><b>${r.qty}</b><button data-step="1" data-i="${r.i}" aria-label="One more ${esc(r.p.name)}">+</button></span><button class="rm" data-step="0" data-i="${r.i}">Remove</button><span>${r.p.price == null ? 'On request' : rupees(r.p.price * r.qty)}</span></div></div></li>`).join('')}</ul>
-      <footer><p><span>Total${ask && total ? ' for priced items' : ''}</span><b>${total ? rupees(total) : 'On request'}</b></p><a class="btn" href="${esc(waLink(msg))}" target="_blank" rel="noopener">Send order on WhatsApp</a><small>No payment here. We confirm everything with you first.</small></footer>`
+      <footer><p><span>Total${ask && total ? ' for priced items' : ''}</span><b>${total ? rupees(total) : 'On request'}</b></p><a class="btn wa" href="${esc(waLink(msg))}" target="_blank" rel="noopener">Send order on WhatsApp</a><small>No payment here. We confirm everything with you first.</small></footer>`
       : `<div class="empty"><p>Your cart is empty. Add a statue or a keychain to start an order.</p><a class="btn" href="products.html">See the products</a></div>`) + '</div>';
   }
   badge();
@@ -137,9 +184,9 @@ const cart = (() => {
   const paint = () => {
     queued = false;
     const p = Math.min(1, Math.max(0, scrollY / max));
-    bar.style.transform = `scaleX(${p})`; head.style.transform = `translate3d(${p * wide}px,0,0)`;
+    bar.style.transform = `scaleX(${p === 1 ? 1 : p * wide / (wide + 9)})`; head.style.transform = `translate3d(${p * wide}px,0,0)`;
   };
-  const size = () => { max = Math.max(1, document.documentElement.scrollHeight - innerHeight); wide = document.documentElement.clientWidth; paint(); };
+  const size = () => { max = Math.max(1, document.documentElement.scrollHeight - innerHeight); wide = document.documentElement.clientWidth - 9; paint(); };
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true });
   new ResizeObserver(size).observe(document.body); addEventListener('resize', size);
 }
@@ -149,5 +196,34 @@ const watchPrints = (root = document) => root.querySelectorAll('.pr:not(.seen)')
 watchPrints();
 store.then(d => {
   wire();
+  document.querySelectorAll('footer a[href*="instagram.com"]').forEach(a => a.href = d.store.instagram);
   $('tel').innerHTML = d.store.phones.map(n => `<a href="tel:${esc(n.replace(/\s/g, ''))}">${esc(n)}</a>`).join('');
 }, () => {});
+
+/* The cart hops whenever something lands in it */
+document.querySelectorAll('[data-count]').forEach(n => {
+  let was = n.textContent;
+  new MutationObserver(() => {
+    if (n.textContent === was) return; was = n.textContent;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) n.parentElement.querySelector('svg').animate([{ transform: 'none' }, { transform: 'translateY(-9px) rotate(-14deg)', offset: .35 }, { transform: 'translateY(2px) rotate(5deg)', offset: .7 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+  }).observe(n, { childList: true, characterData: true, subtree: true });
+});
+
+/* WhatsApp button: every few seconds it swaps between white and green in one short burst, then fully rests */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.chat').forEach(b => {
+  let green = false;
+  setInterval(() => { if (document.hidden || b.matches(':hover')) return; green = !green; b.classList.toggle('g', green); b.classList.toggle('w', !green); }, 4000);
+});
+
+/* 3D scenes that are off screen are not painted at all, which keeps scrolling smooth on phones.
+   Only decorative parts are listed, so keyboard and screen reader users lose nothing */
+{
+  const watch = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '160px 0px' });
+  document.querySelectorAll('#figure,#swin,#wwin,#slices,.bench,.bed,.marquee,#idol,#rod,#padBed').forEach(e => watch.observe(e));
+}
+
+if (previewing) {
+  const b = Object.assign(document.createElement('div'), { className: 'pvw', innerHTML: '<span>Preview. Visitors do not see this yet.</span><button type="button">Leave preview</button>' });
+  b.querySelector('button').onclick = () => { delete sessionStorage.sirpiPreview; location.href = location.pathname; };
+  document.body.append(b);
+}

@@ -1,6 +1,7 @@
-/* One product, chosen by ?id= in the address, laid out like a marketplace listing */
+/* One product, chosen by ?id= in the address: a spinning photo slab beside an order builder */
 {
   const page = $('page'), id = new URLSearchParams(location.search).get('id');
+  const FILAMENT = [['Copper', '#a8573a'], ['Gold', '#d9a93a'], ['White', '#f4f4f1'], ['Black', '#1d2230'], ['Saffron', '#e87a2e']];
   store.then(d => {
     const p = d.products.find(x => x.id === id);
     if (!p) {
@@ -8,71 +9,98 @@
       return;
     }
     document.title = `${p.name} | Sirpi 3D Printers`;
-    const cat = d.categories.find(c => c.id === p.category), pics = p.images?.length ? p.images : [p.image], priced = p.price != null;
+    const cat = d.categories.find(c => c.id === p.category), pics = (p.images?.length ? p.images : [p.image]), priced = p.price != null;
     const others = [...d.products.filter(x => x !== p && x.category === p.category), ...d.products.filter(x => x.category !== p.category)];
-    const pair = others.slice(0, 2), key = p.category === 'keychains';
-    const money = x => x.price == null ? '<span class="ask">Price on request</span>' : `<span class="amt"><sup>₹</sup>${Number(x.price).toLocaleString('en-IN')}</span>`;
-    const specs = [['Brand', 'Sirpi 3D Printers'], ['Type', cat?.name || 'Product'], ...(p.specs || []), ['Made by', '3D printing'], ['Made in', 'Pondicherry'], ['Personalised', p.fields?.length ? 'Yes' : 'Ask us']];
-    const icon = path => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.500" aria-hidden="true">${path}</svg>`;
-    const perks = [[icon('<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>'), '3D printed'], [icon('<path d="M4 20l4-1L20 7l-3-3L5 16z"/>'), 'Personalised'], [icon('<path d="M4 5h16v11H9l-5 4z"/>'), 'Order by chat'],
-      ...(/shipping included/i.test(p.note) ? [[icon('<path d="M2 6h12v10H2zM14 10h4l4 3v3h-8"/><circle cx="6.500" cy="17.500" r="1.800"/><circle cx="17.500" cy="17.500" r="1.800"/>'), 'Shipping included']] : []), ...(key ? [[icon('<path d="M4 7h7v7H4zM13 7h7v7h-7zM8 14h8v6H8z"/>'), 'Bulk offers']] : [])];
+    const pair = others.slice(0, 2), key = p.category === 'keychains', ship = /shipping included/i.test(p.note), fields = p.fields || [], vals = fields.map(() => '');
+    const specs = [['Type', cat?.name || 'Product'], ...(p.specs || []), ['Made by', '3D printing, layer by layer'], ['Made in', 'Pondicherry'], ['Personalised', fields.length ? 'Yes' : 'Ask us'], ['Payment', 'Agreed on WhatsApp'], ['Delivery', ship ? 'Shipping included' : 'Agreed on WhatsApp']];
+
+    const control = (f, i) => {
+      const n = esc(f.label);
+      if (/size/i.test(f.label)) return `<div class="ctl size"><div class="lab"><label for="f${i}">${n}</label><output id="o${i}">Not sure yet</output></div>
+        <div class="gauge"><input type="range" id="f${i}" data-kind="size" data-i="${i}" min="10" max="60" value="20" aria-describedby="sz${i}">
+          <svg viewBox="0 0 96 104" aria-hidden="true"><path d="M0 103.500H96" stroke="currentColor"/><g class="man"><path d="M-9 0V-6H9V0ZM-7-6C-8-30-9-44-6-64 -9-68-9-76-6-79A6.500 6.500 0 1 1 6-79C9-76 9-68 6-64 9-44 8-30 7-6Z" fill="var(--blue)"/></g><rect x="66" y="78" width="13" height="25" rx="2.500" fill="none" stroke="currentColor" stroke-width="1.500"/></svg></div>
+        <p id="sz${i}">Shown next to a phone. We confirm the size with you.</p></div>`;
+      if (/colou?r/i.test(f.label)) return `<div class="ctl"><div class="lab"><span id="l${i}">${n}</span><output id="o${i}">Choose one</output></div>
+        <div class="reels" role="group" aria-labelledby="l${i}">${FILAMENT.map(c => `<button data-kind="colour" data-i="${i}" data-v="${c[0]}" aria-pressed="false" aria-label="${c[0]}" style="--c:${c[1]}"></button>`).join('')}
+        <input id="f${i}" data-kind="other" data-i="${i}" maxlength="${Number(f.max) || 40}" placeholder="Another colour" aria-label="Another colour" autocomplete="off"></div></div>`;
+      return `<div class="ctl"><div class="lab"><label for="f${i}">${n}</label></div><input id="f${i}" data-kind="text" data-i="${i}" maxlength="${Number(f.max) || 40}" placeholder="${esc(f.hint)}" autocomplete="off">${p.make === 'name' && /name/i.test(f.label) ? '<div class="live" id="live" aria-hidden="true"></div>' : ''}</div>`;
+    };
 
     page.innerHTML = `
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="products.html">Products</a>${cat ? `<span>/</span><a href="products.html?category=${encodeURIComponent(cat.id)}">${esc(cat.name)}</a>` : ''}</nav>
-      <div class="az">
-        <div class="gal${pics.length > 1 ? '' : ' one'}">
-          <div class="thumbs" id="thumbs">${pics.map((s, i) => `<button aria-pressed="${!i}" data-i="${i}" aria-label="Photo ${i + 1} of ${pics.length}"><img src="${esc(s)}" alt=""></button>`).join('')}</div>
-          <div class="view" id="view">${pics.map((s, i) => `<div><img src="${esc(s)}" alt="${esc(p.name)}, photo ${i + 1}" draggable="false"></div>`).join('')}<i class="lens" id="lens"></i></div>
-          <p class="tip2">Roll over the image to zoom in</p>
+      <div class="px">
+        <div class="show" id="show">
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="products.html">Products</a>${cat ? `<span>/</span><a href="products.html?category=${encodeURIComponent(cat.id)}">${esc(cat.name)}</a>` : ''}</nav>
+          <div class="block" id="block" role="img" aria-label="${esc(p.name)}, photo"><div class="fc"><img alt="" draggable="false"></div><div class="fc back"><img alt="" draggable="false"></div><i></i><i></i></div>
+          ${pics.length > 1 ? `<div class="turn"><button data-t="-1" aria-label="Previous photo">←</button><button data-t="1" aria-label="Next photo">→</button><span id="count" role="status"></span></div>` : ''}
         </div>
-        <div class="zoom" id="zoom" aria-hidden="true"><img alt=""></div>
-        <div class="ttl"><h1>${esc(p.name)}, ${esc(p.note)}</h1><a href="products.html">Visit the Sirpi store</a><p><a href="#reviews">No reviews yet. Be the first to write one</a></p></div>
-        <div class="opt">
-          <div class="pay">${money(p)}<p>${priced ? (/shipping included/i.test(p.note) ? 'Shipping included' : 'Price for one piece') : 'We send you the price on WhatsApp'}</p></div>
-          ${key ? '<div class="deal"><b>Bulk offer</b>Order 10 or more pieces and ask for the bulk price.</div>' : ''}
-          <div class="perks">${perks.map(k => `<div>${k[0]}<span>${k[1]}</span></div>`).join('')}</div>
-          <div class="fields" id="fields">${(p.fields || []).map((f, i) => `<div><label for="f${i}">${esc(f.label)}</label><input id="f${i}" maxlength="${Number(f.max) || 40}" placeholder="${esc(f.hint)}" autocomplete="off"></div>`).join('')}</div>
-          ${p.make ? `<a class="link" href="index.html#studio-${esc(p.make)}">${esc(p.makeText || 'Design it in 3D')} ›</a>` : ''}
-        </div>
-        <aside class="buy" aria-label="Buy">
-          ${money(p)}
-          <p>Delivery details are agreed with you on WhatsApp.</p>
-          <p class="stock">Made to your order</p>
-          <label class="sel">Quantity: <select id="qty">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 50, 100].map(n => `<option>${n}</option>`).join('')}</select></label>
-          <p class="sum" id="sum" role="status"></p>
-          <button class="pill" id="add">Add to cart</button>
-          <a class="pill now" id="now">Buy now on WhatsApp</a>
-          <dl><dt>Sold by</dt><dd>Sirpi 3D Printers</dd><dt>Payment</dt><dd>Agreed on WhatsApp</dd></dl>
-        </aside>
-        <div class="mid">
-          <table>${specs.slice(0, 6).map(s => `<tr><th>${esc(s[0])}</th><td>${esc(s[1])}</td></tr>`).join('')}</table>
-          <h2>About this item</h2>
-          <ul>${(p.points || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        <div class="build">
+          <h1>${esc(p.name)}</h1>
+          <p class="sub">${esc(p.note)}</p>
+          <div id="fields">${fields.map(control).join('')}</div>
+          ${p.make ? `<a class="go2" href="index.html#studio-${esc(p.make)}">${esc(p.makeText || 'Design it in 3D')}<span aria-hidden="true">→</span></a>` : ''}
+          <div class="till">
+            <div class="cost"><b>${priced ? rupees(p.price) : 'Price on request'}</b><small id="sum" role="status"></small></div>
+            <div class="stepper"><button data-q="-1" aria-label="One less">−</button><input id="qty" aria-label="Quantity" inputmode="numeric" value="1" maxlength="3"><button data-q="1" aria-label="One more">+</button></div>
+            <div class="paybtns"><button class="btn" id="add">Add to cart</button><a class="btn wa" id="now">Buy on WhatsApp</a></div>
+          </div>
         </div>
       </div>
 
-      <section class="fbt"><h2>Order together</h2>
-        <div class="set">${[p, ...pair].map((x, i) => `${i ? '<span class="plus">+</span>' : ''}<label><input type="checkbox" checked data-f="${esc(x.id)}"${i ? '' : ' disabled'}><img src="${esc(x.image)}" alt=""><span>${i ? '' : '<b>This item: </b>'}${esc(x.name)}</span>${money(x)}</label>`).join('')}
-          <div class="all"><p id="fSum"></p><button class="pill" id="fAdd">Add all to cart</button></div></div></section>
+      <section class="about"><h2>${esc(p.description || p.note)}</h2>
+        <div><ul>${(p.points || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul><dl>${specs.map(s => `<div><dt>${esc(s[0])}</dt><dd>${esc(s[1])}</dd></div>`).join('')}</dl></div></section>
 
-      <section><h2>Products related to this item</h2><div class="reel">${others.map(x => `<a href="${esc(productUrl(x))}"><img src="${esc(x.image)}" alt="" loading="lazy"><span>${esc(x.name)}</span>${money(x)}</a>`).join('')}</div></section>
+      <section class="pairup"><div class="hd"><h2>Goes well together</h2><p id="fSum"></p></div>
+        <div class="set">${[p, ...pair].map((x, i) => `<label><input type="checkbox" checked data-f="${esc(x.id)}"${i ? '' : ' disabled'}><img src="${esc(photo(x.image))}" alt="" loading="lazy"><span>${esc(x.name)}<b>${priceText(x)}</b></span></label>`).join('')}</div>
+        <button class="btn white" id="fAdd">Add all to cart</button></section>
 
-      <section class="desc"><h2>Product description</h2><p>${esc(p.description || p.note)}</p></section>
-      <section class="info"><h2>Product information</h2><table>${specs.map(s => `<tr><th>${esc(s[0])}</th><td>${esc(s[1])}</td></tr>`).join('')}</table></section>
+      <section class="more"><h2>More from the shelf</h2><div class="reel">${others.map(x => `<a href="${esc(productUrl(x))}"><img src="${esc(photo(x.image))}" alt="" loading="lazy"><span>${esc(x.name)}</span><b>${priceText(x)}</b></a>`).join('')}</div></section>
 
-      <section class="revs" id="reviews"><div><h2>Customer reviews</h2><p>No reviews yet</p>${[5, 4, 3, 2, 1].map(n => `<div class="hist"><span>${n} star</span><i></i><span>0%</span></div>`).join('')}</div>
-        <div><h3>Review this product</h3><p>Share your thoughts with other customers.</p><a class="pill out" id="rev">Write a review on WhatsApp</a></div></section>
-      <div class="foot-buy"><div>${money(p)}</div><button class="pill" id="add2">Add to cart</button></div>`;
+      <section class="revs" id="reviews"><h2>Bought one? Be the first to review it.</h2>
+        <div class="rate"><div class="stars" id="stars" role="group" aria-label="Your rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-pressed="false" aria-label="${n} star${n > 1 ? 's' : ''}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13.500 14.500 1.600-10.800 9.900 3 14.500L24 36.200 11.300 43.500l3-14.500L3.500 19.100 18 17.500z"/></svg></button>`).join('')}</div>
+        <a class="sendrev" id="rev"><span id="revT">Write a review</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div></section>
+      <div class="foot-buy"><b>${priceText(p)}</b><button class="btn" id="add2">Add to cart</button></div>`;
 
-    const qty = $('qty'), opts = () => (p.fields || []).map((f, i) => [f.label, $('f' + i).value.trim()]).filter(o => o[1]);
+    /* Order builder */
+    const qty = $('qty'), box = $('fields'), count = () => Math.max(1, Math.min(999, parseInt(qty.value) || 1));
+    const opts = () => fields.map((f, i) => [f.label, vals[i]]).filter(o => o[1]);
     function update() {
-      const n = +qty.value, bulk = key && n >= 10;
-      $('sum').textContent = [priced && n > 1 ? `Total ${rupees(p.price * n)}` : '', bulk ? 'Ask us for the bulk offer' : ''].filter(Boolean).join('. ');
+      const n = count(), bulk = key && n >= 10;
+      $('sum').textContent = [priced && n > 1 ? `Total ${rupees(p.price * n)}` : ship ? 'Shipping included' : priced ? 'For one piece' : 'We reply with a price', bulk ? 'ask for the bulk offer' : key ? 'bulk offer from 10' : ''].filter(Boolean).join(', ');
       setWa($('now'), ['Hi Sirpi, I would like to order:', `${p.name} x ${n}`, ...opts().map(o => `${o[0]}: ${o[1]}`), priced ? `Listed price: ${rupees(p.price)} each` : 'Please share the price.', bulk ? 'Please share the bulk offer.' : ''].filter(Boolean).join('\n'));
     }
-    $('fields').addEventListener('input', update); qty.addEventListener('change', update); update();
-    $('add').onclick = $('add2').onclick = () => cart.add(p.id, +qty.value, opts());
-    setWa($('rev'), `Hi Sirpi, here is my review of the ${p.name}: `);
+    const man = box.querySelector('.man'), stand = cm => man?.setAttribute('transform', `translate(32 103) scale(${(cm * 1.68 / 86).toFixed(3)})`);
+    stand(20);
+    const live = $('live'), draw = () => { if (live) live.innerHTML = flatKeychain(box.querySelector('[data-kind=text]').value.trim() || 'Your name', '#ffb27d'); };
+    if (live) { draw(); fontsReady.then(draw); }
+    box.addEventListener('input', e => {
+      const t = e.target, i = t.dataset.i;
+      if (t.dataset.kind === 'size') { vals[i] = `${t.value} cm tall`; $('o' + i).textContent = `${t.value} cm`; t.style.setProperty('--p', (t.value - 10) / 50); stand(+t.value); }
+      else vals[i] = t.value.trim();
+      if (t.dataset.kind === 'other') { choose(t.parentElement); $('o' + i).textContent = vals[i] || 'Choose one'; }
+      if (t.dataset.kind === 'text') draw();
+      update();
+    });
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-kind=colour]'); if (!b) return;
+      const i = b.dataset.i; choose(b.parentElement, b); $('f' + i).value = ''; vals[i] = b.dataset.v; $('o' + i).textContent = b.dataset.v; update();
+    });
+    qty.addEventListener('input', update); qty.addEventListener('change', () => { qty.value = count(); update(); });
+    document.querySelector('.stepper').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      qty.value = Math.max(1, count() + +b.dataset.q); update();
+    });
+    update();
+    $('add').onclick = $('add2').onclick = () => cart.add(p.id, count(), opts());
+    // Tap a star to rate; the button then carries that rating into the WhatsApp message
+    const stars = $('stars');
+    const rate = n => {
+      [...stars.children].forEach((b, i) => { b.classList.toggle('on', i < n); b.setAttribute('aria-pressed', i + 1 === n); b.style.transitionDelay = i < n ? i * 45 + 'ms' : '0ms'; });
+      $('revT').textContent = n ? `Send my ${n} star review` : 'Write a review';
+      setWa($('rev'), `Hi Sirpi, here is my review of the ${p.name}.${n ? `\nRating: ${n} out of 5` : ''}\nReview: `);
+    };
+    rate(0);
+    stars.addEventListener('click', e => { const b = e.target.closest('button'); if (b) rate(+b.dataset.n); });
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { stars.classList.add('hi'); o.disconnect(); } }, { threshold: .6 }).observe(stars);
 
     const picked = () => [...document.querySelectorAll('[data-f]:checked')].map(c => d.products.find(x => x.id === c.dataset.f));
     const sumSet = () => {
@@ -82,31 +110,42 @@
     document.querySelector('.set').addEventListener('change', sumSet); sumSet();
     $('fAdd').onclick = () => picked().forEach(x => cart.add(x.id, 1, x === p ? opts() : []));
 
-    /* Gallery: swipe on touch, roll-over thumbnails and zoom with a mouse */
-    const view = $('view'), thumbs = $('thumbs'), lens = $('lens'), zoom = $('zoom'), big = zoom.firstElementChild;
-    let cur = 0;
-    const go = i => { cur = i; choose(thumbs, thumbs.children[i]); view.scrollTo({ left: i * view.clientWidth, behavior: 'instant' }); };
-    thumbs.addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b && e.pointerType === 'mouse') go(+b.dataset.i); });
-    thumbs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
-    view.addEventListener('scroll', () => { const i = Math.round(view.scrollLeft / view.clientWidth); if (i !== cur) { cur = i; choose(thumbs, thumbs.children[i]); } }, { passive: true });
-    let r, z, box;
-    view.addEventListener('pointerenter', e => {
-      if (e.pointerType !== 'mouse' || innerWidth < 1000) return;
-      const im = view.children[cur].firstElementChild;
-      r = im.getBoundingClientRect(); // the photo is shown whole, so its box is the picture itself
-      zoom.classList.add('on'); lens.classList.add('on');
-      box = { w: zoom.clientWidth, h: zoom.clientHeight }; z = 2.4;
-      big.src = im.src; big.style.width = r.width * z + 'px'; big.style.height = r.height * z + 'px';
-      lens.style.width = Math.min(r.width, box.w / z) + 'px'; lens.style.height = Math.min(r.height, box.h / z) + 'px';
-      const v = view.getBoundingClientRect(); box.ox = r.left - v.left + view.scrollLeft; box.oy = r.top - v.top;
+    /* Photo slab: every half turn shows the next photo. The picture swaps while the slab is edge-on, so it is never seen */
+    const show = $('show'), block = $('block'), faces = [...block.querySelectorAll('.fc')], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ratio = pics.map(() => .8); let angle = calm ? 0 : -70, goal = 0, v = 0, raf = 0, side = null, drag = null, sw = 0, sh = 0;
+    const wrap = k => ((k % pics.length) + pics.length) % pics.length;
+    const fit = () => { sw = show.clientWidth; sh = show.clientHeight; side = null; paint(); };
+    function paint() {
+      const k = Math.round(angle / 180);
+      if (k !== side) {
+        side = k; const i = wrap(k), im = faces[Math.abs(k % 2)].firstElementChild, h = Math.min(sh * .74, sw * .72 / ratio[i]);
+        if (im.getAttribute('src') !== pics[i]) im.src = pics[i];
+        block.style.width = h * ratio[i] + 'px'; block.style.height = h + 'px';
+        if ($('count')) $('count').textContent = `${i + 1} of ${pics.length}`;
+      }
+      block.style.transform = `translate(-50%,-50%) rotateX(${Math.sin(angle / 180 * Math.PI) * 4}deg) rotateY(${angle}deg)`;
+    }
+    const step = () => {
+      raf = 0; v = (v + (goal - angle) * .045) * .78; angle += v;
+      if (Math.abs(goal - angle) < .05 && Math.abs(v) < .05) { angle = goal; v = 0; return paint(); }
+      paint(); raf = requestAnimationFrame(step);
+    };
+    const turn = to => { goal = to; if (calm) { angle = goal; paint(); } else raf ||= requestAnimationFrame(step); };
+    pics.forEach((s, i) => { const im = new Image(); im.onload = () => { ratio[i] = Math.max(.42, im.naturalWidth / im.naturalHeight); if (wrap(side || 0) === i) { side = null; paint(); } }; im.src = s; });
+    new ResizeObserver(fit).observe(show); fit(); turn(0);
+    show.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) turn(Math.round(goal / 180) * 180 + +b.dataset.t * 180); });
+    const zoom = e => {
+      const im = faces[Math.abs(side % 2)].firstElementChild, r = block.getBoundingClientRect();
+      let x = (e.clientX - r.left) / r.width * 100; const y = (e.clientY - r.top) / r.height * 100;
+      im.style.transformOrigin = `${Math.max(0, Math.min(100, x))}% ${Math.max(0, Math.min(100, y))}%`; block.classList.add('near');
+    };
+    const far = () => block.classList.remove('near');
+    block.addEventListener('pointerdown', e => { if (e.button) return; far(); drag = { x: e.clientX, a: angle, last: e.clientX, m: 0 }; block.setPointerCapture(e.pointerId); });
+    block.addEventListener('pointermove', e => {
+      if (drag) { drag.m = Math.max(drag.m, Math.abs(e.clientX - drag.x)); cancelAnimationFrame(raf); raf = 0; angle = drag.a + (e.clientX - drag.x) / sw * 300; v = (e.clientX - drag.last) / sw * 300; drag.last = e.clientX; paint(); }
+      else if (e.pointerType === 'mouse' && Math.abs(goal - angle) < 1) zoom(e);
     });
-    view.addEventListener('pointermove', e => {
-      if (!zoom.classList.contains('on')) return;
-      const lw = Math.min(r.width, box.w / z), lh = Math.min(r.height, box.h / z);
-      const x = Math.max(0, Math.min(r.width - lw, e.clientX - r.left - lw / 2)), y = Math.max(0, Math.min(r.height - lh, e.clientY - r.top - lh / 2));
-      lens.style.transform = `translate3d(${box.ox + x}px,${box.oy + y}px,0)`; big.style.transform = `translate3d(${-x * z}px,${-y * z}px,0)`;
-    });
-    const off = () => { zoom.classList.remove('on'); lens.classList.remove('on'); };
-    view.addEventListener('pointerleave', off); addEventListener('scroll', off, { passive: true });
+    const drop = () => { if (!drag) return; const from = Math.round(drag.a / 180), move = angle + v * 6 - from * 180; drag = null; turn((from + (Math.abs(move) > 40 ? Math.sign(move) : 0)) * 180); };
+    block.addEventListener('pointerup', drop); block.addEventListener('pointercancel', drop); block.addEventListener('pointerleave', far);
   }).catch(e => { console.error(e); page.innerHTML = `<p role="status">${loadError()}</p>`; });
 }
