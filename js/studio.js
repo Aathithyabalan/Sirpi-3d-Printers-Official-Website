@@ -30,6 +30,33 @@
   };
   const palette = [['White', '#ffffff'], ['Gold', '#e3b341'], ['Orange', '#ff6b1a'], ['Cyan', '#19c3dc'], ['Red', '#e0252b'], ['Black', '#1d2130']];
 
+  // The order buttons play their click hint only while in view
+  studio.querySelectorAll('.tapme').forEach(b => new IntersectionObserver(([e]) => b.classList.toggle('hint', e.isIntersecting)).observe(b));
+
+  // Reset puts one maker back to how it first opened; "Undo" brings the visitor's own version back
+  const state = p => [...p.querySelectorAll('.sw,.opts')].map(g => [...g.children].findIndex(b => b.getAttribute('aria-pressed') === 'true'));
+  const apply = (p, picks, values) => {
+    p.querySelectorAll('input:not([type=file]),textarea').forEach((el, i) => { if (el.value !== values[i]) { el.value = values[i]; el.dispatchEvent(new Event('input', { bubbles: true })); } });
+    p.querySelectorAll('.sw,.opts').forEach((g, i) => { const b = g.children[picks[i]]; if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); });
+  };
+  const first = {}, vals = p => [...p.querySelectorAll('input:not([type=file]),textarea')].map(el => el.value);
+  studio.querySelectorAll('[data-reset]').forEach(r => {
+    const p = r.closest('[data-panel]'), word = r.lastChild; let back = null, wait;
+    const plain = () => { back = null; word.data = 'Reset'; clearTimeout(wait); };
+    addEventListener('DOMContentLoaded', () => first[p.dataset.panel] = state(p)); // every maker's script has run by then
+    r.addEventListener('click', () => {
+      if (back) { const b = back; plain(); p.dispatchEvent(new CustomEvent('restore', { detail: b.extra })); apply(p, b.picks, b.values); }
+      else {
+        const keep = { picks: state(p), values: vals(p), extra: {} };
+        p.dispatchEvent(new CustomEvent('restart', { detail: keep.extra }));
+        apply(p, first[p.dataset.panel] || keep.picks, [...p.querySelectorAll('input:not([type=file]),textarea')].map(el => el.defaultValue));
+        back = keep; word.data = 'Undo'; wait = setTimeout(plain, 8000);
+      }
+      if (!calm) r.firstChild.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)' }], { duration: 500, easing: 'ease-out' });
+    });
+    p.addEventListener('input', e => e.isTrusted && back && plain()); p.addEventListener('click', e => e.isTrusted && back && !r.contains(e.target) && e.target.matches('.sw button,.opts button') && plain());
+  });
+
   /* ----- Name keychain ----- */
   const pick = { text: palette[0], base: palette[5], font: 'Chunky', shape: 'None' };
   const kc = $('kc'), bench = $('bench');
@@ -139,6 +166,12 @@
     let cutWait;
     $('lCut').addEventListener('input', () => { cancelAnimationFrame(cutWait); cutWait = requestAnimationFrame(() => shapeIt()); });
     makers.logo = () => load('assets/logo.svg');
+    const panel = $('lObj').closest('[data-panel]');
+    panel.addEventListener('restart', e => {
+      Object.assign(e.detail, { facts, mode, label, note: $('lNote').textContent, cut: $('lCut').value });
+      $('lFile').value = ''; label = 'my logo'; $('lNote').textContent = 'Showing the Sirpi logo for now.'; load('assets/logo.svg');
+    });
+    panel.addEventListener('restore', ({ detail: d }) => { facts = d.facts; label = d.label; $('lCut').value = d.cut; setMode(d.mode); shapeIt(); $('lNote').textContent = d.note; });
     $('lFile').addEventListener('change', e => {
       const file = e.target.files[0]; if (!file) return;
       label = file.name; const url = URL.createObjectURL(file);
@@ -185,6 +218,7 @@
       $('sLift').setAttribute('aria-pressed', off);
     });
     makers.stand = stand;
+    obj.closest('[data-panel]').addEventListener('restart', () => off && $('sLift').click());
   }
 
   /* ----- Team batch ----- */

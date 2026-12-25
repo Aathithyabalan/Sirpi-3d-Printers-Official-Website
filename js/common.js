@@ -201,12 +201,9 @@ store.then(d => {
   $('tel').innerHTML = d.store.phones.map(n => `<a href="tel:${esc(n.replace(/\s/g, ''))}">${esc(n)}</a>`).join('');
 }, () => {});
 
-/* 3D cart: one full turn through 16 rendered views, on hover, on tap and once after the page opens */
-
-/* Bottom bar on phones: a small nozzle travels to the page you are on, drawing its line as it goes */
+/* Bottom bar on phones: a blue line slides to the page you are on */
 {
   const bar = document.querySelector('.dock'), dn = bar.firstChild, tabs = [...bar.querySelectorAll('a')], page = tabs.findIndex(a => a.hasAttribute('aria-current'));
-  dn.innerHTML = document.querySelector('.prog svg').outerHTML;
   let at = -1;
   const to = (i, slow) => {
     if (i === at) return; tabs.forEach((a, k) => a.classList.toggle('on', k === i)); dn.style.opacity = i < 0 ? 0 : 1;

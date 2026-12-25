@@ -36,6 +36,10 @@
   $('rTone').addEventListener('click', e => { const i = e.target.dataset.i; if (i) { choose($('rTone'), e.target); tone = tones[i]; words(); scene3d?.tint(); } });
   ['rCols', 'rRows'].forEach(id => $(id).addEventListener('input', refresh));
   $('rFill').addEventListener('click', () => { const l = slots(), full = l.every(s => cars.has(s.key)); l.forEach((s, i) => full ? cars.delete(s.key) : cars.has(s.key) || cars.set(s.key, (s.c * 3 + s.r * 5 + i) % paints.length)); words(); scene3d?.park(); });
+  // Reset and Undo in the maker: the parked cars go back too
+  const asBuilt = [...cars], refill = l => { cars.clear(); l.forEach(([k, v]) => cars.set(k, v)); words(); scene3d?.park(); };
+  panel.addEventListener('restart', e => { e.detail.cars = [...cars]; refill(asBuilt); });
+  panel.addEventListener('restore', e => refill(e.detail.cars));
   words(); store.then(words, () => {});
 
   async function start() {

@@ -665,14 +665,14 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 .dock{display:none}
 @media(max-width:760px){
   .top .chat{display:none}.top{gap:6px}.top .ring3{margin:0}
-  .dock{position:fixed;z-index:18;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-  .dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;text-decoration:none;font-size:13px;font-weight:500;color:#4a5367;transition:color .25s}
-  .dock svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}.dock a>svg{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-  .dock a:active>svg{transform:scale(.86)}.dock .on{color:var(--blue)}.dock .on>svg{transform:translateY(2px)}.dock .on .f{stroke:#d9641a}
-  .dock [data-tab=chat]{color:#0b6d3a}
-  .dn{position:absolute;left:0;top:-2px;width:20%;height:2px;pointer-events:none;transition:transform .7s cubic-bezier(.6,0,.2,1),opacity .2s;--fil:var(--peach)}.dn::before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:3px;background:var(--blue)}.dn svg{position:absolute;left:50%;top:-24px;width:12px;height:24px;margin-left:-6px;stroke:none}
-  .foot-buy{bottom:calc(62px + env(safe-area-inset-bottom));padding-bottom:10px;transform:translateY(calc(100% + 64px));visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}.foot-buy.buyon{transform:none;visibility:visible;transition-delay:0s}
-  .pvw{bottom:calc(72px + env(safe-area-inset-bottom))}
+  .dock{position:fixed;z-index:18;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:1.5px solid var(--mid);padding-bottom:env(safe-area-inset-bottom)}
+  .dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:66px;padding-top:3px;text-decoration:none;font-size:13px;line-height:16px;font-weight:500;color:#4a5367;-webkit-tap-highlight-color:transparent}
+  .d3{display:block;width:34px;height:34px;background:url(../assets/ui/dock.webp?2) 0 0/400% 100% no-repeat;transition:transform .25s ease-out}
+  .d-shop{background-position:33.333% 0}.d-make{background-position:66.667% 0}.d-contact{background-position:100% 0}.d-chat{background:url(../assets/ui/whatsapp.webp?2) center/31px 31px no-repeat}
+  .dock .on{color:var(--blue)}.dock .on .d3{transform:translateY(-2px) scale(1.08)}.dock a:active .d3{transform:scale(.9)}
+  .dn{position:absolute;left:0;top:-1.5px;width:20%;height:3px;pointer-events:none;transition:transform .4s cubic-bezier(.3,.9,.3,1),opacity .2s}.dn::before{content:"";position:absolute;inset:0 24%;border-radius:0 0 3px 3px;background:var(--blue)}
+  .foot-buy{bottom:calc(66px + env(safe-area-inset-bottom));padding-bottom:10px;transform:translateY(calc(100% + 64px));visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}.foot-buy.buyon{transform:none;visibility:visible;transition-delay:0s}
+  .pvw{bottom:calc(78px + env(safe-area-inset-bottom))}
   body:has(:is(input:not([type=range],[type=radio],[type=checkbox]),textarea):focus) .dock,body:has(:is(input:not([type=range],[type=radio],[type=checkbox]),textarea):focus) .foot-buy{display:none}
 }
 
@@ -684,7 +684,7 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 .sider.l.r>div{-webkit-mask:linear-gradient(90deg,transparent 44px,#000 74px calc(100% - 74px),transparent calc(100% - 44px));mask:linear-gradient(90deg,transparent 44px,#000 74px calc(100% - 74px),transparent calc(100% - 44px))}
 .sider>s{display:none;height:4px;margin-top:9px;border-radius:2px;background:var(--mid);overflow:hidden}.sider.wide>s{display:block}.sider s i{display:block;height:100%;border-radius:2px;background:#f0782a}
 @media(max-width:860px){.word svg{height:calc(100% - 104px)}}
-@media(max-width:760px){.menu nav{max-height:calc(100dvh - var(--h) - 62px - env(safe-area-inset-bottom))}}
+@media(max-width:760px){.menu nav{max-height:calc(100dvh - var(--h) - 68px - env(safe-area-inset-bottom))}}
 
 /* Call, Cart and WhatsApp in the header: 3D icons, with the name in a small tooltip on hover or keyboard focus */
 .i3.wapp>i{width:100%;background-image:url(../assets/ui/whatsapp.webp?2)}
@@ -710,3 +710,21 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 @media(min-width:761px){.top :is(.bag,.ring3)+:is(.bag,.ring3){margin-left:2px}}
 @media(max-width:760px){.top{gap:8px}.top .bag,.top .ring3{width:44px;height:44px}.top .bag .i3,.top .ring3 .i3{width:32px;height:32px}.top .bag b{right:-7px;top:-7px;min-width:19px;height:19px;line-height:19px;font-size:12px}}
 @media(max-width:359px){.top{gap:6px}.top .logo img{width:80px}.top .bag,.top .ring3{width:40px;height:40px}.top .bag .i3,.top .ring3 .i3{width:30px;height:30px}.top .menu summary{width:38px}}
+
+/* Order row in the makers: an arrow keeps clicking the order button, with Reset beside it */
+.oend{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.form .oend .btn{margin:0;flex:1 1 auto}
+.reset{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 16px;border:1px solid #c3cbda;border-radius:3px;background:#fff;color:var(--ink);font-weight:500}
+.reset:hover{background:var(--pale)}.reset svg{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.form .oend .tapme{position:relative;isolation:isolate;overflow:hidden;min-height:58px;padding:0 54px 0 18px;transition:transform .12s}.form .oend .tapme:active{transform:scale(.97)}
+.wash{position:absolute;z-index:-1;right:33px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:#fff;transform:scale(0)}
+.ptr{position:absolute;right:14px;top:50%;width:28px;height:28px;margin-top:-9px;transform-origin:20% 10%}.ptr svg{display:block;width:100%;height:100%;fill:#fff;stroke:#0a1020;stroke-width:1.7;stroke-linejoin:round}
+/* One round: the arrow clicks, white spreads from the tip, it clicks again and the green comes back */
+@media(prefers-reduced-motion:no-preference){.hint .ptr{animation:ptrTap 4.4s ease-in-out infinite}.hint .wash{animation:washIn 4.4s ease-in-out infinite}.tapme.hint{animation:tapInk 4.4s ease-in-out infinite}.tapme.hint>span{animation:tapDip 4.4s ease-in-out infinite}}
+@keyframes ptrTap{0%,100%{transform:translate(9px,11px)}14%{transform:none}19%{transform:scale(.76)}25%{transform:none}44%{transform:translate(9px,11px)}60%{transform:none}65%{transform:scale(.76)}71%{transform:none}90%{transform:translate(9px,11px)}}
+@keyframes washIn{0%,19%{transform:scale(0)}37%,65%{transform:scale(48)}83%,100%{transform:scale(0)}}
+@keyframes tapInk{0%,23%{color:#fff}30%,71%{color:#0b6d3a}78%,100%{color:#fff}}
+@keyframes tapDip{0%,14%,25%,60%,71%,100%{transform:none}19%,65%{transform:scale(.955)}}
+/* Tiny phones: bottom bar labels need air between them */
+@media(max-width:339px){.dock a{font-size:11.5px;letter-spacing:-.02em}}
+@media(max-width:760px){body>footer{padding-bottom:calc(68px + env(safe-area-inset-bottom))}}
+@media(max-width:359px){.form .oend .tapme{padding:0 46px 0 12px;white-space:normal;line-height:1.2}}
