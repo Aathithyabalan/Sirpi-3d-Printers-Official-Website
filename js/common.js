@@ -160,15 +160,24 @@ const cart = (() => {
     const i = items.findLastIndex ? items.findLastIndex(x => x.id === id) : items.map(x => x.id).lastIndexOf(id); if (i < 0) return;
     if (--items[i].qty < 1) items.splice(i, 1); save();
   };
-  const strip = document.createElement('div'); let timer;
-  strip.className = 'cbar'; strip.innerHTML = '<p role="status"></p><button class="btn white" data-cart>View cart</button>'; document.body.append(strip);
+  // The strip also holds the piece that was just added, so it can be changed or taken out right there
+  const strip = document.createElement('div'); let timer, last = null, gone = null;
+  const like = (a, b) => a.id === b.id && JSON.stringify(a.opts) === JSON.stringify(b.opts), line = () => last && items.find(i => like(i, last));
+  strip.className = 'cbar'; strip.innerHTML = '<img alt=""><p role="status"></p><span class="cb-q" role="group"><button data-cb="-1">−</button><output></output><button data-cb="1">+</button></span><button class="cb-u" data-cb="0">Undo</button><button class="btn white" data-cart>View cart</button>'; document.body.append(strip);
   const stay = () => document.querySelector('.top.shop') && matchMedia('(max-width:760px)').matches; // there the cart icon scrolls away, so the strip stays
   const tell = async (fresh, quiet) => {
     const n = items.reduce((t, i) => t + i.qty, 0), d = await store.catch(() => null); if (!d) return;
     const sum = items.reduce((t, i) => t + (d.products.find(p => p.id === i.id)?.price || 0) * i.qty, 0);
-    strip.firstChild.innerHTML = `<b>${fresh && !quiet ? 'Added to cart' : 'Your cart'}</b>${n} ${n === 1 ? 'item' : 'items'}${sum ? `, ${rupees(sum)}` : ''}`;
-    if (!n) { clearTimeout(timer); strip.classList.remove('on', 'fresh'); }
-    else if (fresh) { strip.classList.add('on', 'fresh'); clearTimeout(timer); timer = setTimeout(() => { strip.classList.remove('fresh'); if (stay()) tell(); else strip.classList.remove('on'); }, 4500); }
+    const all = `${n} ${n === 1 ? 'item' : 'items'}${sum ? `, ${rupees(sum)}` : ''}`, it = fresh && line(), p = fresh && d.products.find(p => p.id === (gone || it || {}).id);
+    strip.classList.toggle('item', !!(p && it)); strip.classList.toggle('gone', !!(p && gone));
+    if (p) {
+      const pic = photo(p.image), name = esc(p.name), [one, out, more] = strip.querySelector('.cb-q').children; if (strip.firstChild.getAttribute('src') !== pic) strip.firstChild.src = pic;
+      strip.querySelector('p').innerHTML = `<b>${name}</b>${gone ? `Removed${n ? '. ' : ''}` : ''}${n ? `Cart: ${all}` : ''}`;
+      if (it) { out.textContent = it.qty; one.setAttribute('aria-label', `${it.qty > 1 ? 'One less' : 'Remove'} ${p.name}`); more.setAttribute('aria-label', `One more ${p.name}`); }
+    } else strip.querySelector('p').innerHTML = `<b>Your cart</b>${all}`;
+    strip.lastChild.hidden = !n;
+    if (!n && !gone) { clearTimeout(timer); strip.classList.remove('on', 'fresh'); }
+    else if (fresh) { strip.classList.add('on', 'fresh'); if (!quiet) clearTimeout(timer); if (!quiet) { const rest = () => { if (strip.matches(':focus-within') || matchMedia('(hover:hover)').matches && strip.matches(':hover')) return timer = setTimeout(rest, 1500); gone = null; strip.classList.remove('fresh'); if (stay() && n) tell(); else strip.classList.remove('on'); }; timer = setTimeout(rest, 6000); } }
     else if (stay()) strip.classList.add('on');
     document.body.classList.toggle('cbon', !!n && !!stay());
   };
@@ -184,8 +193,19 @@ const cart = (() => {
     read();
     const same = items.find(i => i.id === id && JSON.stringify(i.opts) === JSON.stringify(opts));
     same ? same.qty = Math.min(999, same.qty + qty) : items.push({ id, qty, opts });
-    save(); tell(true); fly(id, from);
+    last = { id, opts }; gone = null; save(); tell(true); fly(id, from);
   };
+  strip.addEventListener('click', e => {
+    const b = e.target.closest('[data-cb]'); if (!b) return; const step = +b.dataset.cb; read(); b.blur();
+    if (!step) { if (gone) items.splice(Math.min(gone.at, items.length), 0, { id: gone.id, opts: gone.opts, qty: 1 }); gone = null; }
+    else {
+      const it = line(); if (!it) return tell(false);
+      if (it.qty + step < 1) { gone = { ...last, at: items.indexOf(it) }; items.splice(gone.at, 1); } else it.qty = Math.min(999, it.qty + step);
+    }
+    strip.classList.add('fresh'); save(); tell(true);
+    // A keyboard user keeps their place, also when the counter gives way to Undo
+    if (!e.detail) setTimeout(() => strip.querySelector(gone ? '.cb-u' : step < 0 ? '[data-cb="-1"]' : '[data-cb="1"]').focus({ preventScroll: true }), 60);
+  });
   async function open() {
     read(); badge();
     if (!dlg) {
@@ -200,7 +220,7 @@ const cart = (() => {
         save(); render();
       });
     }
-    await render(); strip.classList.remove('fresh'); if (!stay()) strip.classList.remove('on'); if (!dlg.open) dlg.showModal();
+    await render(); gone = null; strip.classList.remove('fresh'); tell(); if (!stay()) strip.classList.remove('on'); if (!dlg.open) dlg.showModal();
   }
   async function render() {
     const d = await store.catch(() => null); if (!d) return;
@@ -234,8 +254,12 @@ const cart = (() => {
 /* ---------- Page furniture ---------- */
 {
   const menu = document.querySelector('.menu');
-  document.addEventListener('click', e => { if (!menu.contains(e.target) || e.target.closest('a')) menu.open = false; });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.open = false; });
+  // It rolls up again before it closes
+  const shut = () => { if (!menu.open || menu.matches('.shut')) return; if (calm) return menu.open = false; menu.classList.add('shut'); setTimeout(() => { menu.open = false; menu.classList.remove('shut'); }, 190); };
+  menu.firstElementChild.addEventListener('click', e => { if (menu.open) { e.preventDefault(); shut(); } });
+  document.addEventListener('click', e => { if (e.target.closest('.menu a')) menu.open = false; else if (!menu.contains(e.target)) shut(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { shut(); menu.firstElementChild.focus(); } });
+  addEventListener('pageshow', e => { if (e.persisted) menu.open = false; });
 
   // The page itself prints: a strand of filament grows under the header as you scroll
   const bar = document.querySelector('.prog i'), head = document.querySelector('.prog b');
