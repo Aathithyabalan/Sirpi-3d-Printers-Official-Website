@@ -1,0 +1,362 @@
+{
+  "store": {
+    "whatsapp": "917397044104",
+    "phones": [
+      "+91 73970 44104",
+      "+91 76397 18121"
+    ],
+    "instagram": "https://www.instagram.com/sirpi3d/"
+  },
+  "categories": [
+    {
+      "id": "statues",
+      "name": "Statues"
+    },
+    {
+      "id": "keychains",
+      "name": "Keychains"
+    },
+    {
+      "id": "display",
+      "name": "Desk and display"
+    }
+  ],
+  "products": [
+    {
+      "id": "murugan-statue",
+      "name": "Murugan statue",
+      "category": "statues",
+      "price": null,
+      "note": "Copper-tone finish, standing with vel",
+      "image": "assets/products/murugan.webp",
+      "featured": true,
+      "images": [
+        "assets/products/murugan.webp",
+        "assets/products/murugan-printing.webp"
+      ],
+      "description": "Lord Murugan standing on a lotus base with the vel in hand. The jewellery, folds and crown are all printed as part of the statue.",
+      "points": [
+        "Printed standing figure with vel and lotus base",
+        "Shown in a copper-tone finish",
+        "Suits a pooja room, a shelf or a gift",
+        "Can be customised, tell us what you need"
+      ],
+      "fields": [
+        {
+          "label": "Size you want",
+          "hint": "For example, 20 cm tall",
+          "max": 30
+        },
+        {
+          "label": "Colour you want",
+          "hint": "For example, copper or gold",
+          "max": 30
+        }
+      ]
+    },
+    {
+      "id": "rishaba-vahanam",
+      "name": "Rishaba Vahanam",
+      "category": "statues",
+      "price": 849,
+      "note": "Shipping included",
+      "image": "assets/products/rishaba-vahanam.webp",
+      "images": [
+        "assets/products/rishaba-vahanam.webp"
+      ],
+      "description": "A customised Rishaba Vahanam statue with layered garlands and a decorated saddle cloth.",
+      "points": [
+        "₹849 with shipping included",
+        "Suits a pooja room or a gift",
+        "Customised statue"
+      ],
+      "fields": [
+        {
+          "label": "Anything to customise",
+          "hint": "Optional",
+          "max": 60
+        }
+      ]
+    },
+    {
+      "id": "character-keychains",
+      "name": "Character and logo keychains",
+      "category": "keychains",
+      "price": 89,
+      "note": "Movie, anime and logo designs",
+      "image": "assets/products/character-keychains.webp",
+      "images": [
+        "assets/products/character-keychains.webp"
+      ],
+      "description": "Pick a movie character, an anime character or a logo. Each keychain is printed in colour.",
+      "points": [
+        "₹89 for each keychain",
+        "Movie, anime and logo designs",
+        "Ask for the current list of designs on WhatsApp"
+      ],
+      "fields": [
+        {
+          "label": "Design you want",
+          "hint": "Character or logo",
+          "max": 40
+        }
+      ],
+      "make": "logo",
+      "makeText": "Turn your own logo into a keychain"
+    },
+    {
+      "id": "hot-wheels-rack",
+      "name": "Hot Wheels honeycomb rack",
+      "category": "display",
+      "price": null,
+      "note": "Wall display for diecast cars",
+      "image": "assets/products/hot-wheels-rack.webp",
+      "images": [
+        "assets/products/hot-wheels-rack.webp"
+      ],
+      "description": "A honeycomb wall rack that gives every diecast car its own slot.",
+      "points": [
+        "Honeycomb slots sized for diecast cars",
+        "Builds up into a wall display",
+        "Plan the columns and height yourself"
+      ],
+      "fields": [
+        {
+          "label": "How many cars",
+          "hint": "For example, 40",
+          "max": 10
+        }
+      ],
+      "make": "rack",
+      "makeText": "Plan your rack"
+    },
+    {
+      "id": "name-keychains",
+      "name": "Name keychains",
+      "category": "keychains",
+      "price": null,
+      "note": "Bulk offers from 10 pieces",
+      "image": "assets/products/name-keychains.webp",
+      "images": [
+        "assets/products/name-keychains.webp"
+      ],
+      "description": "Raised letters on a solid base, printed with any name. Popular for teams, offices and events.",
+      "points": [
+        "Any name, with a second line if you need it",
+        "Bulk offers from 10 pieces",
+        "English or Tamil lettering"
+      ],
+      "fields": [
+        {
+          "label": "Name to print",
+          "hint": "English or Tamil",
+          "max": 14
+        },
+        {
+          "label": "Colour you want",
+          "hint": "For example, copper or gold",
+          "max": 30
+        }
+      ],
+      "make": "name",
+      "makeText": "Design it in 3D"
+    },
+    {
+      "id": "vivekananda-statue",
+      "name": "Swami Vivekananda statue",
+      "category": "statues",
+      "price": null,
+      "note": "Full figure on a round base",
+      "image": "assets/products/vivekananda.webp",
+      "images": [
+        "assets/products/vivekananda.webp",
+        "assets/products/vivekananda-full.webp"
+      ],
+      "description": "Swami Vivekananda in his well-known standing pose with folded arms, on a round base.",
+      "points": [
+        "Full standing figure on a round base",
+        "Shown in saffron with a painted face",
+        "Can be customised, tell us what you need"
+      ],
+      "fields": [
+        {
+          "label": "Size you want",
+          "hint": "For example, 20 cm tall",
+          "max": 30
+        },
+        {
+          "label": "Colour you want",
+          "hint": "For example, copper or gold",
+          "max": 30
+        }
+      ]
+    },
+    {
+      "id": "spider-keychain",
+      "name": "Spider hero keychain",
+      "category": "keychains",
+      "price": null,
+      "note": "With your name on the plate",
+      "image": "assets/products/spider-keychain.webp",
+      "images": [
+        "assets/products/spider-keychain.webp"
+      ],
+      "description": "A spider hero figure on a metal ring, with a name plate at the bottom for the name you choose.",
+      "points": [
+        "Your name on the plate",
+        "Metal ring and chain",
+        "A fun gift for kids and fans"
+      ],
+      "fields": [
+        {
+          "label": "Name to print",
+          "hint": "English or Tamil",
+          "max": 14
+        }
+      ]
+    },
+    {
+      "id": "our-lady-statue",
+      "name": "Our Lady statue",
+      "category": "statues",
+      "price": null,
+      "note": "Crowned figure, plain white",
+      "image": "assets/products/our-lady-white.webp",
+      "images": [
+        "assets/products/our-lady-white.webp",
+        "assets/products/our-lady-white-full.webp",
+        "assets/products/our-lady-white-close.webp"
+      ],
+      "description": "Our Lady with a crown and hands joined in prayer, printed in plain white.",
+      "points": [
+        "Crowned figure with hands in prayer",
+        "Shown in plain white",
+        "Suits a home altar or a gift"
+      ],
+      "fields": [
+        {
+          "label": "Size you want",
+          "hint": "For example, 20 cm tall",
+          "max": 30
+        },
+        {
+          "label": "Colour you want",
+          "hint": "For example, copper or gold",
+          "max": 30
+        }
+      ]
+    },
+    {
+      "id": "keyboard-wall-stand",
+      "name": "Keyboard wall stand",
+      "category": "display",
+      "price": null,
+      "note": "Brackets to hang a keyboard",
+      "image": "assets/products/keyboard-wall-stand.webp",
+      "images": [
+        "assets/products/keyboard-wall-stand.webp"
+      ],
+      "description": "Printed wall brackets that hold your keyboard off the desk and on display.",
+      "points": [
+        "Frees up desk space",
+        "Triangular brackets with a front lip",
+        "Try the angle in 3D before you order"
+      ],
+      "fields": [
+        {
+          "label": "Your keyboard model",
+          "hint": "So we can check the fit",
+          "max": 40
+        }
+      ],
+      "make": "stand",
+      "makeText": "Try it in 3D"
+    }
+  ],
+  "ticker": [
+    "Statues",
+    "Name keychains",
+    "Logo keychains",
+    "Hot Wheels racks",
+    "Keyboard stands",
+    "Printed in Pondicherry",
+    "Bulk offers from 10 pieces"
+  ],
+  "offers": [
+    {
+      "id": "keychains-89",
+      "price": "₹89",
+      "title": "Movie, anime and logo keychains",
+      "text": "Pick your favourite character.",
+      "button": "Pick a character",
+      "message": "Hi Sirpi, I want to order the ₹89 keychains. Which designs do you have?",
+      "image": "assets/products/character-keychains.webp"
+    },
+    {
+      "id": "rishaba-849",
+      "price": "₹849",
+      "title": "Rishaba Vahanam",
+      "text": "Shipping is included in the price.",
+      "button": "Order the statue",
+      "message": "Hi Sirpi, I want to order the Rishaba Vahanam for ₹849 including shipping.",
+      "image": "assets/products/rishaba-vahanam.webp"
+    },
+    {
+      "id": "bulk-10",
+      "price": "10+",
+      "title": "Name keychains for the whole team",
+      "text": "Bulk offers start at 10 pieces.",
+      "button": "Add your names",
+      "link": "#studio-batch",
+      "names": [
+        "Kavin",
+        "Priya",
+        "Arun"
+      ]
+    },
+    {
+      "id": "logo",
+      "price": "Logo",
+      "title": "Your logo as a keychain",
+      "text": "Upload it and spin it in 3D.",
+      "button": "Try your logo",
+      "link": "#studio-logo",
+      "image": "assets/products/spider-keychain.webp"
+    },
+    {
+      "id": "rack",
+      "price": "Rack",
+      "title": "Hot Wheels honeycomb rack",
+      "text": "Plan one to fit your wall.",
+      "button": "Plan your rack",
+      "link": "#studio-rack",
+      "image": "assets/products/hot-wheels-rack.webp"
+    }
+  ],
+  "testimonials": [
+    {
+      "sample": true,
+      "name": "Customer name",
+      "place": "Pondicherry",
+      "text": "The detail on the statue is lovely, and it arrived well packed. It now sits in our pooja room.",
+      "image": "assets/products/murugan.webp",
+      "item": "Murugan statue"
+    },
+    {
+      "sample": true,
+      "name": "Customer name",
+      "place": "Chennai",
+      "text": "We ordered name keychains for the whole office. Every name was right and they looked great together.",
+      "image": "assets/products/name-keychains.webp",
+      "item": "Name keychains"
+    },
+    {
+      "sample": true,
+      "name": "Customer name",
+      "place": "Cuddalore",
+      "text": "My son finally has a place for all his cars. The rack went up easily and fills the wall nicely.",
+      "image": "assets/products/hot-wheels-rack.webp",
+      "item": "Hot Wheels rack"
+    }
+  ]
+}
