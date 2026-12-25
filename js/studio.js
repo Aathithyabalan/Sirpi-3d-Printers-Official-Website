@@ -29,7 +29,7 @@
   };
 
   // The order buttons play their click hint only while in view
-  studio.querySelectorAll('.tapme').forEach(b => new IntersectionObserver(([e]) => b.classList.toggle('hint', e.isIntersecting)).observe(b));
+  [...studio.querySelectorAll('.tapme'), $('seeAll')].forEach(b => new IntersectionObserver(([e]) => b.classList.toggle('hint', e.isIntersecting)).observe(b));
 
   // Reset puts one maker back to how it first opened; "Undo" brings the visitor's own version back
   const state = p => [...p.querySelectorAll('.sw,.opts')].map(g => [...g.children].findIndex(b => b.getAttribute('aria-pressed') === 'true'));

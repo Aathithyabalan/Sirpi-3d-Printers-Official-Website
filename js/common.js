@@ -216,16 +216,16 @@ store.then(d => {
 /* Bottom bar on phones: a curved dip slides to the page you are on */
 {
   const bar = document.querySelector('.dock'), dn = bar.firstChild, tabs = [...bar.querySelectorAll('a')], page = tabs.findIndex(a => a.hasAttribute('aria-current'));
-  dn.innerHTML = '<svg viewBox="0 0 1800 200" aria-hidden="true"><path d="M-9 2.750H854C863 2.750 867.500 6 869.300 12A31.500 31.500 0 0 0 930.700 12C932.500 6 937 2.750 946 2.750H1809V209H-9Z"/></svg>';
-  let at = -2;
-  const to = (i, slow) => {
+  let at = page; // the page itself already draws this state, so the bar is right from the first moment
+  const to = i => {
     if (i === at) return; tabs.forEach((a, k) => a.classList.toggle('on', k === i)); bar.classList.toggle('flat', i < 0);
-    if (i >= 0) { dn.style.transitionDuration = slow ? '' : '0s'; dn.style.transform = `translateX(${i * 100}%)`; } at = i;
+    if (i >= 0) dn.style.transform = `translateX(${i * 100}%)`; at = i;
   };
-  let from = page; try { from = sessionStorage.sirpiTab ?? page; sessionStorage.sirpiTab = page; } catch {}
-  to(+from, false); (window.opened || Promise.resolve()).then(() => requestAnimationFrame(() => to(page, true)));
+  // The dip leaves for the next page the moment you tap; coming back with the phone's back button puts it right again
+  tabs.forEach((a, i) => a.addEventListener('click', e => { if (a.target !== '_blank' && !e.ctrlKey && !e.metaKey) to(i); }));
+  addEventListener('pageshow', e => e.persisted && to(page));
   // On the home page "Make" lights up while the makers are on screen
-  const studio = $('studio'); if (studio && page === 0) new IntersectionObserver(([e]) => { if (at >= 0) to(e.isIntersecting ? 2 : 0, true); }, { rootMargin: '-45% 0px -45% 0px' }).observe(studio);
+  const studio = $('studio'); if (studio && page === 0) new IntersectionObserver(([e]) => { if (at >= 0) to(e.isIntersecting ? 2 : 0); }, { rootMargin: '-45% 0px -45% 0px' }).observe(studio);
 }
 
 /* Button rows that are wider than the screen get arrows at the ends and a bar underneath showing how much there is */
