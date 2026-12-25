@@ -213,12 +213,13 @@ store.then(d => {
   $('tel').innerHTML = d.store.phones.map(n => `<a href="tel:${esc(n.replace(/\s/g, ''))}">${esc(n)}</a>`).join('');
 }, () => {});
 
-/* Bottom bar on phones: a blue line slides to the page you are on */
+/* Bottom bar on phones: a curved dip slides to the page you are on */
 {
   const bar = document.querySelector('.dock'), dn = bar.firstChild, tabs = [...bar.querySelectorAll('a')], page = tabs.findIndex(a => a.hasAttribute('aria-current'));
-  let at = -1;
+  dn.innerHTML = '<svg viewBox="0 0 1800 200" aria-hidden="true"><path d="M-9 2.750H854C863 2.750 867.500 6 869.300 12A31.500 31.500 0 0 0 930.700 12C932.500 6 937 2.750 946 2.750H1809V209H-9Z"/></svg>';
+  let at = -2;
   const to = (i, slow) => {
-    if (i === at) return; tabs.forEach((a, k) => a.classList.toggle('on', k === i)); dn.style.opacity = i < 0 ? 0 : 1;
+    if (i === at) return; tabs.forEach((a, k) => a.classList.toggle('on', k === i)); bar.classList.toggle('flat', i < 0);
     if (i >= 0) { dn.style.transitionDuration = slow ? '' : '0s'; dn.style.transform = `translateX(${i * 100}%)`; } at = i;
   };
   let from = page; try { from = sessionStorage.sirpiTab ?? page; sessionStorage.sirpiTab = page; } catch {}

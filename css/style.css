@@ -397,7 +397,7 @@ footer{padding:clamp(40px,5vw,72px) var(--pad)}
   .rows li{grid-template-columns:112px minmax(0,1fr) auto;gap:6px 14px}.ph{height:130px;grid-row:span 2}.rows .tx{grid-column:2/-1}.rows b{grid-column:2;align-self:center;font-size:16px;letter-spacing:-.01em;white-space:normal}.rows .btn{min-height:44px;padding-inline:14px;font-size:16px}
 }
 @media(max-width:760px){
-  :root{--h:62px}
+  :root{--h:54px}
 
   .top .chat{width:44px;padding:0}.chat .ltr{display:none}.logo img{width:98px;height:40px}
   .shop{height:auto;flex-wrap:wrap;padding-block:7px 8px;gap:4px 12px;position:relative}.shop .logo{margin-right:auto}.find{order:5;flex:1 0 100%;margin-bottom:6px}
@@ -655,7 +655,7 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 @media(max-width:480px){.mk-tools dl>div{grid-template-columns:minmax(0,1fr)}}
 
 /* 3D icons, hamburger and the phone bottom bar */
-.i3{display:block;width:40px;height:40px;overflow:hidden}.i3>i{display:block;width:100%;height:100%;background:url(../assets/ui/cart.webp?3) 0 0/100% 100%}.i3.call>i{width:100%;background-image:url(../assets/ui/call.webp?2)}
+.i3{display:block;width:40px;height:40px;overflow:hidden}.i3>i{display:block;width:100%;height:100%;background:url(../assets/ui/cart.webp?4) 0 0/100% 100%}.i3.call>i{width:100%;background-image:url(../assets/ui/call.webp?3)}
 .bag,.ring3{width:48px;height:48px}.ring3{flex:none;display:grid;place-items:center;border-radius:3px}.ring3 .i3{width:36px;height:36px}
 @media(hover:hover){.ring3:hover{background:var(--pale)}}.bag b{right:-3px;top:-1px}
 .top .ring3{margin-right:calc(clamp(12px,2vw,30px)*-.6)}
@@ -665,14 +665,19 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 .dock{display:none}
 @media(max-width:760px){
   .top .chat{display:none}.top{gap:6px}.top .ring3{margin:0}
-  .dock{position:fixed;z-index:18;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:1.5px solid var(--mid);padding-bottom:env(safe-area-inset-bottom)}
-  .dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:66px;padding-top:3px;text-decoration:none;font-size:13px;line-height:16px;font-weight:500;color:#4a5367;-webkit-tap-highlight-color:transparent}
-  .d3{display:block;width:34px;height:34px;background:url(../assets/ui/dock.webp?2) 0 0/400% 100% no-repeat;transition:transform .25s ease-out}
-  .d-shop{background-position:33.333% 0}.d-make{background-position:66.667% 0}.d-contact{background-position:100% 0}.d-chat{background:url(../assets/ui/whatsapp.webp?2) center/31px 31px no-repeat}
-  .dock .on{color:var(--blue)}.dock .on .d3{transform:translateY(-2px) scale(1.08)}.dock a:active .d3{transform:scale(.9)}
-  .dn{position:absolute;left:0;top:-1.5px;width:20%;height:3px;pointer-events:none;transition:transform .4s cubic-bezier(.3,.9,.3,1),opacity .2s}.dn::before{content:"";position:absolute;inset:0 24%;border-radius:0 0 3px 3px;background:var(--blue)}
-  .foot-buy{bottom:calc(66px + env(safe-area-inset-bottom));padding-bottom:10px;transform:translateY(calc(100% + 64px));visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}.foot-buy.buyon{transform:none;visibility:visible;transition-delay:0s}
-  .pvw{bottom:calc(78px + env(safe-area-inset-bottom))}
+  /* The bar bends round a circle that holds the page you are on. Curve, circle and icon share one centre: 3px below the bar's top edge */
+  .dock{position:fixed;z-index:18;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom));padding:0 10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:clip;overflow-clip-margin:0;overflow-y:visible;pointer-events:none}
+  .dock a{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;height:58px;padding-top:7px;text-decoration:none;font-size:12px;line-height:14px;font-weight:500;color:#4a5367;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+  .d3{display:block;flex:none;width:28px;height:28px;background:url(../assets/ui/dock.webp?3) 0 0/500% 100% no-repeat;transition:transform .4s cubic-bezier(.3,1.2,.45,1)}
+  .d-shop{background-position:25% 0}.d-make{background-position:50% 0}.d-chat{background-position:75% 0}.d-contact{background-position:100% 0}
+  .dock .on{color:var(--blue)}.dock .on .d3{transform:translateY(-18px)}.dock a:active span{opacity:.6}
+  .dn{position:absolute;left:10px;top:0;width:calc((100% - 20px)/5);height:100%;transition:transform .4s cubic-bezier(.3,1.2,.45,1)}
+  .dn svg{position:absolute;left:calc(50% - 900px);top:-2px;width:1800px;max-width:none;height:200px;fill:#fff;stroke:var(--mid);stroke-width:1.5}
+  .dn::after{content:"";position:absolute;left:50%;top:-22px;width:50px;height:50px;margin-left:-25px;border:3px solid var(--blue);border-radius:50%;background:#fff;transition:transform .3s}
+  /* No page of its own, or the buy bar is showing: a plain straight bar */
+  .dock.flat,body:has(.foot-buy.buyon) .dock{background:#fff;border-top:1.5px solid var(--mid)}.dock.flat .dn,body:has(.foot-buy.buyon) .dock .dn{visibility:hidden}body:has(.foot-buy.buyon) .dock .on .d3{transform:none}
+  .foot-buy{bottom:calc(58px + env(safe-area-inset-bottom));padding-bottom:10px;transform:translateY(calc(100% + 64px));visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}.foot-buy.buyon{transform:none;visibility:visible;transition-delay:0s}
+  .pvw{bottom:calc(92px + env(safe-area-inset-bottom))}
   body:has(:is(input:not([type=range],[type=radio],[type=checkbox]),textarea):focus) .dock,body:has(:is(input:not([type=range],[type=radio],[type=checkbox]),textarea):focus) .foot-buy{display:none}
 }
 
@@ -684,10 +689,10 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 .sider.l.r>div{-webkit-mask:linear-gradient(90deg,transparent 44px,#000 74px calc(100% - 74px),transparent calc(100% - 44px));mask:linear-gradient(90deg,transparent 44px,#000 74px calc(100% - 74px),transparent calc(100% - 44px))}
 .sider>s{display:none;height:4px;margin-top:9px;border-radius:2px;background:var(--mid);overflow:hidden}.sider.wide>s{display:block}.sider s i{display:block;height:100%;border-radius:2px;background:#f0782a}
 @media(max-width:860px){.word svg{height:calc(100% - 104px)}}
-@media(max-width:760px){.menu nav{max-height:calc(100dvh - var(--h) - 68px - env(safe-area-inset-bottom))}}
+@media(max-width:760px){.menu nav{max-height:calc(100dvh - var(--h) - 82px - env(safe-area-inset-bottom))}}
 
 /* Call, Cart and WhatsApp in the header: 3D icons, with the name in a small tooltip on hover or keyboard focus */
-.i3.wapp>i{width:100%;background-image:url(../assets/ui/whatsapp.webp?2)}
+.i3.wapp>i{width:100%;background-image:url(../assets/ui/whatsapp.webp?3)}
 .top .chat{display:none}
 .top .bag,.top .ring3{position:relative;display:grid;place-items:center;width:52px;height:52px;margin:0;padding:0}
 .top .bag .i3,.top .ring3 .i3{width:40px;height:40px}.top .bag b{right:0;top:0}
@@ -726,13 +731,25 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 @keyframes tapDip{0%,14%,25%,60%,71%,100%{transform:none}19%,65%{transform:scale(.955)}}
 /* Tiny phones: bottom bar labels need air between them */
 @media(max-width:339px){.dock a{font-size:11.5px;letter-spacing:-.02em}}
-@media(max-width:760px){body>footer{padding-bottom:calc(68px + env(safe-area-inset-bottom))}}
+@media(max-width:760px){body>footer{padding-bottom:calc(62px + env(safe-area-inset-bottom))}}
 @media(max-width:359px){.form .oend .tapme{padding:0 46px 0 12px;white-space:normal;line-height:1.2}}
 /* Finished keychain in the printer section */
 .fin{position:absolute;inset:0;display:grid;place-items:center;perspective:1300px;visibility:hidden}.done .fin{visibility:visible}.fin .kc{transform:rotateX(20deg) rotateY(-24deg) rotateZ(-4deg)}
 .bed{transition:background-color .9s}.bed.done{background:var(--blue)}.bed canvas{transition:opacity .7s}.bed.done canvas{opacity:0}
 /* Instagram in the header: phones get slightly smaller boxes so all four fit */
-.i3.insta>i{background-image:url(../assets/ui/insta.webp)}
+.i3.insta>i{background-image:url(../assets/ui/insta.webp?2)}
 @media(max-width:480px){.top{gap:5px}.top .logo img{width:84px;height:auto}.top .bag,.top .ring3{width:40px;height:42px}.top .bag .i3,.top .ring3 .i3{width:30px;height:30px}.top .menu summary{width:38px}}
 @media(max-width:359px){.top{gap:4px}.top .logo img{width:70px}.top .bag,.top .ring3{width:36px;height:40px}.top .bag .i3,.top .ring3 .i3{width:28px;height:28px}.top .menu summary{width:34px}}
 .printer .title{margin-bottom:clamp(20px,2.4vw,34px)}
+/* Header icons are now tiles themselves, so the outer boxes go; all four are the same square */
+.top .bag,.top .ring3{border:0;background:none;width:46px;height:46px}.top .bag .i3,.top .ring3 .i3{width:46px;height:46px;transition:transform .2s}
+.top .bag b{right:-5px;top:-6px}
+@media(hover:hover){.top :is(.bag,.ring3):hover{background:none}.top :is(.bag,.ring3):hover .i3{transform:translateY(-2px)}}
+/* Phones: slim bars at both ends leave more room for the page */
+@media(max-width:760px){.top{gap:8px}.top .bag,.top .ring3,.top .bag .i3,.top .ring3 .i3{width:34px;height:34px}.top .logo img{width:78px;height:auto}.top .bag b{right:-6px;top:-6px;min-width:17px;height:17px;line-height:17px;font-size:11px;padding:0 4px}.top .menu summary{width:38px;height:44px;min-height:0}
+  .top :is(.bag,.ring3)::after{content:"";position:absolute;inset:-6px -4px}} /* the finger area stays larger than the picture */
+@media(max-width:359px){.top{gap:7px}.top .logo img{width:70px}.top .bag,.top .ring3,.top .bag .i3,.top .ring3 .i3{width:31px;height:31px}.top .menu summary{width:32px}}
+@media(max-width:339px){.dock{padding:0 8px}.dn{left:8px;width:calc((100% - 16px)/5)}.dock a{font-size:11.5px}}
+@media(max-width:299px){.dock a{font-size:10.5px}}
+/* Hero buttons share one row on every phone */
+@media(max-width:480px){.hero .cta{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero .cta .btn{width:100%;min-width:0;min-height:48px;padding:0 6px;margin:0;font-size:clamp(14px,4.3vw,16px)}}
