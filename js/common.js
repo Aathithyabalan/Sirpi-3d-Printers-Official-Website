@@ -3,9 +3,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lite = matchMedia('(max-width: 860px)').matches; // fewer 3D layers on phones and tablets
 
-let whatsapp = '917397044104';
+// The number comes from data/products.json, which the admin page edits. This one is only used if that file cannot be loaded
+let whatsapp = '917397044104', numbered = false;
 const waLink = text => `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
-const setWa = (a, text) => { a.href = waLink(text); a.target = '_blank'; a.rel = 'noopener'; };
+const setWa = (a, text) => { a.dataset.wa = text; if (!numbered) return; a.href = waLink(text); a.target = '_blank'; a.rel = 'noopener'; };
 
 // Marks one button in a group as chosen
 const choose = (group, btn) => group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
@@ -123,6 +124,8 @@ let smaller = {};
 const photo = src => (lite && smaller[src]) || src;
 
 const wire = () => document.querySelectorAll('[data-wa]').forEach(a => setWa(a, a.dataset.wa));
+// Links get their number once it is known. A tap made before that was kept by the small script in the page head and is followed now
+const number = () => { numbered = true; wire(); const t = window.early; window.early = null; if (t && Date.now() - t.at < 10000) setTimeout(() => location.assign(t.a.href)); };
 const rupees = n => '₹' + Number(n).toLocaleString('en-IN');
 const productUrl = p => `product.html?id=${encodeURIComponent(p.id)}`;
 const loadError = () => location.protocol === 'file:'
@@ -134,21 +137,56 @@ const priceText = p => p.price == null ? 'Price on request' : rupees(p.price);
 /* ---------- Cart, kept in this browser and sent as one WhatsApp message ---------- */
 const cart = (() => {
   const KEY = 'sirpi-cart';
-  let items = [], dlg;
-  try { items = JSON.parse(localStorage.getItem(KEY)) || []; } catch { items = []; }
-  if (!Array.isArray(items)) items = [];
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* private mode: the cart lasts for this visit */ } badge(); };
+  let items = [], dlg, kept = true;
+  // Always read the stored cart before using it: another page or tab may have changed it since this one loaded
+  const read = () => { if (!kept) return; try { const l = JSON.parse(localStorage.getItem(KEY)); items = Array.isArray(l) ? l : []; } catch { /* keep what we have */ } };
+  read();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { kept = false; /* private mode: the cart lasts for this visit */ } badge(); };
   const badge = () => {
     const n = items.reduce((t, i) => t + i.qty, 0);
     document.querySelectorAll('[data-count]').forEach(b => { b.textContent = n; b.hidden = !n; });
-    document.querySelectorAll('[data-cart]').forEach(b => b.setAttribute('aria-label', `Open cart, ${n} ${n === 1 ? 'item' : 'items'}`));
+    document.querySelectorAll('[data-cart]').forEach(b => b.setAttribute('aria-label', `${b.closest('.cbar') ? 'View' : 'Open'} cart, ${n} ${n === 1 ? 'item' : 'items'}`));
+    document.querySelectorAll('[data-q]').forEach(e => { const k = many(e.dataset.q); e.classList.toggle('has', k > 0); if (k) e.querySelector('output').textContent = k; });
+    document.querySelectorAll('[data-incart]').forEach(b => { b.hidden = !n; b.textContent = `View cart (${n})`; });
+    tell(strip.classList.contains('fresh'), true); // keeps the count right after - or +
   };
-  const add = (id, qty = 1, opts = []) => {
+  /* Adding never opens the cart, so shopping is not interrupted. The button becomes a - 1 + counter,
+     the picture flies to the cart, and a strip with "View cart" waits until the customer wants it */
+  const many = id => items.reduce((t, i) => t + (i.id === id ? i.qty : 0), 0);
+  const button = (p, cls = '') => { const n = many(p.id), name = esc(p.name); return `<span class="addq${n ? ' has' : ''}" data-q="${esc(p.id)}"><button class="btn ${cls}" data-add="${esc(p.id)}" aria-label="Add ${name} to cart">Add to cart</button><span class="inq" role="group" aria-label="${name} in cart"><button data-less="${esc(p.id)}" aria-label="One less ${name}">−</button><output>${n || 1}</output><button data-add="${esc(p.id)}" aria-label="One more ${name}">+</button></span></span>`; };
+  const less = id => {
+    read();
+    const i = items.findLastIndex ? items.findLastIndex(x => x.id === id) : items.map(x => x.id).lastIndexOf(id); if (i < 0) return;
+    if (--items[i].qty < 1) items.splice(i, 1); save();
+  };
+  const strip = document.createElement('div'); let timer;
+  strip.className = 'cbar'; strip.innerHTML = '<p role="status"></p><button class="btn white" data-cart>View cart</button>'; document.body.append(strip);
+  const stay = () => document.querySelector('.top.shop') && matchMedia('(max-width:760px)').matches; // there the cart icon scrolls away, so the strip stays
+  const tell = async (fresh, quiet) => {
+    const n = items.reduce((t, i) => t + i.qty, 0), d = await store.catch(() => null); if (!d) return;
+    const sum = items.reduce((t, i) => t + (d.products.find(p => p.id === i.id)?.price || 0) * i.qty, 0);
+    strip.firstChild.innerHTML = `<b>${fresh && !quiet ? 'Added to cart' : 'Your cart'}</b>${n} ${n === 1 ? 'item' : 'items'}${sum ? `, ${rupees(sum)}` : ''}`;
+    if (!n) { clearTimeout(timer); strip.classList.remove('on', 'fresh'); }
+    else if (fresh) { strip.classList.add('on', 'fresh'); clearTimeout(timer); timer = setTimeout(() => { strip.classList.remove('fresh'); if (stay()) tell(); else strip.classList.remove('on'); }, 4500); }
+    else if (stay()) strip.classList.add('on');
+    document.body.classList.toggle('cbon', !!n && !!stay());
+  };
+  const fly = async (id, from) => {
+    if (calm || !from || !Element.prototype.animate) return; const d = await store.catch(() => null), p = d?.products.find(x => x.id === id); if (!p) return;
+    const near = from.closest('li')?.querySelector('img') || from, a = near.getBoundingClientRect(), icon = document.querySelector('.bag'), ib = icon.getBoundingClientRect(), b = ib.bottom > 0 ? ib : strip.lastChild.getBoundingClientRect();
+    const x = a.left + a.width / 2 - 32, y = a.top + a.height / 2 - 32, dx = b.left + b.width / 2 - 32 - x, dy = b.top + b.height / 2 - 32 - y;
+    const pic = Object.assign(new Image(), { src: p.image, className: 'flyer', alt: '' }); pic.style.cssText = `left:${x}px;top:${y}px`; document.body.append(pic);
+    const run = pic.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.1)', opacity: 1, offset: .22, easing: 'cubic-bezier(.5,0,.7,.4)' }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: .5 }], { duration: 720, fill: 'both' });
+    run.onfinish = run.oncancel = () => pic.remove();
+  };
+  const add = (id, qty = 1, opts = [], from) => {
+    read();
     const same = items.find(i => i.id === id && JSON.stringify(i.opts) === JSON.stringify(opts));
     same ? same.qty = Math.min(999, same.qty + qty) : items.push({ id, qty, opts });
-    save(); open();
+    save(); tell(true); fly(id, from);
   };
   async function open() {
+    read(); badge();
     if (!dlg) {
       dlg = document.createElement('dialog');
       dlg.className = 'cart'; dlg.setAttribute('aria-label', 'Cart');
@@ -161,7 +199,7 @@ const cart = (() => {
         save(); render();
       });
     }
-    await render(); if (!dlg.open) dlg.showModal();
+    await render(); strip.classList.remove('fresh'); if (!stay()) strip.classList.remove('on'); if (!dlg.open) dlg.showModal();
   }
   async function render() {
     const d = await store.catch(() => null); if (!d) return;
@@ -177,11 +215,19 @@ const cart = (() => {
       : `<div class="empty"><p>Your cart is empty. Add a statue or a keychain to start an order.</p><a class="btn" href="products.html">See the products</a></div>`) + '</div>';
   }
   badge();
+  // Back button, switching tabs, or a change made in another tab: show the cart as it is now
+  const again = () => { read(); badge(); if (dlg?.open) render(); };
+  addEventListener('pageshow', e => e.persisted && again()); addEventListener('storage', e => (e.key === KEY || e.key === null) && again());
+  document.addEventListener('visibilitychange', () => document.hidden || again());
   document.addEventListener('click', e => {
     if (e.target.closest('[data-cart]')) open();
-    const b = e.target.closest('[data-add]'); if (b) add(b.dataset.add);
+    const b = e.target.closest('[data-add],[data-less]'); if (!b) return;
+    const box = b.closest('[data-q]');
+    b.dataset.add ? add(b.dataset.add, 1, [], b) : less(b.dataset.less);
+    // The pressed button may have just given way to the other one, so keyboard focus moves along
+    if (box && getComputedStyle(b).visibility === 'hidden') box.querySelector(box.classList.contains('has') ? '.inq [data-add]' : '.btn').focus({ preventScroll: true });
   });
-  return { add, open };
+  return { add, open, button, refresh: badge };
 })();
 
 /* ---------- Page furniture ---------- */
@@ -207,11 +253,11 @@ const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isInters
 const watchPrints = (root = document) => root.querySelectorAll('.pr:not(.seen)').forEach(el => seen.observe(el));
 watchPrints();
 store.then(d => {
-  wire();
   document.querySelectorAll('[data-ig],footer a[href*="instagram.com"]').forEach(a => a.href = d.store.instagram);
   document.querySelectorAll('[data-tel]').forEach(a => a.href = 'tel:' + (d.store.phones[0] || '+' + d.store.whatsapp).replace(/[^\d+]/g, ''));
   $('tel').innerHTML = d.store.phones.map(n => `<a href="tel:${esc(n.replace(/\s/g, ''))}">${esc(n)}</a>`).join('');
-}, () => {});
+  number();
+}, () => { document.querySelectorAll('[data-tel]').forEach(a => a.href = 'tel:+' + whatsapp); number(); });
 
 /* Bottom bar on phones: a curved dip slides to the page you are on */
 {

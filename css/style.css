@@ -180,6 +180,8 @@ a,button{touch-action:manipulation}
 .spin.held{cursor:grabbing}
 .slab3{position:absolute;left:50%;top:22px;width:var(--w);aspect-ratio:4/5;margin-left:calc(var(--w)/-2);transform-style:preserve-3d;will-change:transform}
 .slab3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% var(--y,50%);background:var(--pale);transform:translateZ(11px)}
+.slab3 .lay{position:absolute;left:-16%;top:0;width:132%;height:100%;max-width:none;transform:translateZ(11.5px);pointer-events:none;opacity:0}
+.slab3::before,.slab3::after{transition:opacity .15s}.slab3.bend::before,.slab3.bend::after{opacity:0}
 .slab3 .dim{position:absolute;inset:0;background:var(--ink);transform:translateZ(12px);z-index:1;pointer-events:none;opacity:0}
 .slab3::before,.slab3::after{content:"";position:absolute;top:0;bottom:0;width:22px;left:-11px;background:repeating-linear-gradient(90deg,#c9d6ff 0 2px,#9fb2f2 2px 4px);transform:rotateY(-90deg)}
 .slab3::after{left:auto;right:-11px;transform:rotateY(90deg)}
@@ -230,6 +232,10 @@ a,button{touch-action:manipulation}
 #shop{padding-bottom:clamp(28px,3vw,44px)}#status:empty{display:none}
 .stabs{display:flex;gap:4px;overflow:auto hidden;scrollbar-width:none;margin-bottom:12px}
 .stabs button{background:#fff}
+/* Lit option: filled from the bottom like a print, with the hot layer on top */
+.stabs .look{position:relative;isolation:isolate}
+.stabs .look::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:3px;background:linear-gradient(#f0782a 0 4px,#ffd9bd 4px);transform-origin:0 100%;animation:look 1.85s cubic-bezier(.4,0,.3,1) both}
+@keyframes look{0%{transform:scaleY(0)}45%,72%{transform:none;opacity:1}100%{transform:none;opacity:0}}
 .maker{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);background:#fff}
 .maker[hidden]{display:none}
 .form{align-self:center;padding:clamp(20px,2.600vw,40px)}
@@ -780,3 +786,47 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 @keyframes ddIn{from{opacity:0;transform:translateY(-6px)}}@keyframes ddUp{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:no-preference){.ddl{animation:ddIn .15s ease-out}.ddl.up{animation-name:ddUp}}
 .tools .field .ddb{width:224px;max-width:100%}
+/* Add to cart without leaving the page: the button and its - 1 + counter share one spot, so nothing moves */
+.addq{display:inline-grid}.addq>*{grid-area:1/1}.addq .inq{visibility:hidden;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-radius:3px;background:var(--blue);color:#fff}
+.addq.has>.btn{visibility:hidden}.addq.has .inq{visibility:visible}
+.inq button{height:100%;min-width:40px;min-height:44px;padding:0;border:0;background:none;color:inherit;font-size:21px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}.inq button:active{background:#1935b3}.inq button:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+.inq output{min-width:22px;text-align:center;font-weight:600;font-size:17px}
+.flyer{position:fixed;z-index:70;width:64px;height:64px;object-fit:cover;object-position:50% 20%;border:2px solid #fff;border-radius:3px;box-shadow:0 8px 20px -6px rgb(10 16 32/.5);pointer-events:none;will-change:transform}
+.btn.okd,.btn.okd:hover{background:#0f8045;border-color:#0f8045;color:#fff}.btn.okd::after{content:"";width:7px;height:13px;margin:-4px 0 0 11px;border:solid;border-width:0 2.4px 2.4px 0;transform:rotate(42deg)}
+.incart{display:block;padding:3px 0;border:0;background:none;color:var(--blue);font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cbar{position:fixed;z-index:19;right:var(--pad);bottom:24px;width:370px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 10px 10px 18px;border-radius:3px;background:var(--ink);color:#fff;box-shadow:0 16px 36px -14px rgb(10 16 32/.6);visibility:hidden;opacity:0;transform:translateY(16px);transition:transform .25s ease-out,opacity .2s,visibility 0s .25s}
+.cbar.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}.cbar p{font-size:15px;line-height:1.35;color:#d5dcf0}.cbar b{display:block;font-size:16px;font-weight:500;color:#fff}.cbar .btn{min-height:44px;padding:0 18px}
+@media(max-width:760px){.cbar{left:12px;right:12px;width:auto;bottom:calc(90px + env(safe-area-inset-bottom));padding:7px 7px 7px 14px}
+  /* On a product page its own buy bar has that spot; the strip then only shows for a moment after adding */
+  body:has(.foot-buy.buyon) .cbar{bottom:calc(142px + env(safe-area-inset-bottom))}body:has(.foot-buy.buyon) .cbar:not(.fresh){visibility:hidden;opacity:0}
+  body:has(.pvw) .cbar{bottom:calc(156px + env(safe-area-inset-bottom))}
+  body:has(:is(input:not([type=range],[type=radio],[type=checkbox]),textarea):focus) .cbar{display:none}
+  body.cbon>footer{padding-bottom:calc(134px + env(safe-area-inset-bottom))}
+  .front .take .addq{flex:1}}
+@media(prefers-reduced-motion:reduce){.cbar{transition:none}}
+/* Filters on the products page */
+.fbtn{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 16px 0 13px;border:1px solid #8a93a5;border-radius:3px;background:#fff;font-size:16px;font-weight:500;cursor:pointer;transition:border-color .15s}
+.fbtn svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round}
+.fbtn b{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--blue);color:#fff;font-size:14px;font-weight:600;line-height:22px;text-align:center}
+.fbtn:hover,.fbtn[aria-expanded=true]{border-color:var(--blue)}.fbtn[aria-expanded=true]{box-shadow:0 0 0 1px var(--blue)}
+.fpan{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:22px;padding:22px 24px 24px;background:var(--pale);border-radius:3px}
+.fsets{display:flex;flex-wrap:wrap;gap:20px clamp(28px,5vw,72px)}.fsets fieldset{display:flex;flex-wrap:wrap;gap:8px;padding:0;border:0}.fsets legend{margin-bottom:10px;padding:0;font-weight:500;font-size:17px}
+.fopt{position:relative}.fopt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.fopt label{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #b9c4e4;border-radius:3px;background:#fff;font-size:16px;white-space:nowrap}
+.fopt label::before{content:"";flex:none;width:0;height:12px;transition:width .15s,margin .15s}
+.fopt small{margin-left:9px;color:var(--soft);font-size:14px}
+@media(hover:hover){.fopt input:hover:not(:disabled)+label{border-color:var(--blue)}}
+.fopt input:checked+label{background:var(--blue);border-color:var(--blue);color:#fff}.fopt input:checked+label small{color:#dfe6ff}
+.fopt input:checked+label::before{width:7px;margin:-3px 11px 0 2px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(42deg)}
+.fopt input:disabled{cursor:default}.fopt input:disabled+label{background:none;border-style:dashed;color:#68728a}.fopt input:focus-visible+label{outline:3px solid var(--blue);outline-offset:2px}
+.fpan .btn{flex:none}.fpan .btn:disabled{background:#68728a;border-color:#68728a}
+.fon{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.fon button{display:flex;align-items:center;min-height:42px;padding:0 13px;border:0;border-radius:3px;background:var(--ink);color:#fff;font-size:15px;cursor:pointer}
+.fon i{position:relative;width:12px;height:12px;margin-left:11px}.fon i::before,.fon i::after{content:"";position:absolute;left:5px;top:-1px;width:2px;height:14px;background:currentColor;transform:rotate(45deg)}.fon i::after{transform:rotate(-45deg)}
+.fon .fall{background:none;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.tools{gap:12px 10px}.tools>.tabs,.tools>.sider{flex:1 0 100%}.tools .field{flex:1;min-width:0}.tools .field .ddb{width:100%}
+  .fpan{flex-direction:column;align-items:stretch;gap:20px;padding:18px 16px;margin-inline:calc(var(--pad)*-1);border-radius:0}.fopt label{padding:0 12px;font-size:15.5px}}
+@media(max-width:319px){.fbtn{padding:0 11px 0 9px;gap:6px}.tools .field .ddb{padding:0 7px 0 10px;gap:4px}}
+/* Small phones: prices and long buttons always have room */
+@media(max-width:420px){.sheet .line{flex-wrap:wrap;gap:8px 10px}.sheet .rm{margin-left:auto}.sheet .line>span:last-child{width:100%;margin:0}.paybtns .btn{padding:0 6px;font-size:15px}}
+@media(max-width:339px){.rows li{grid-template-columns:96px minmax(0,1fr)}.rows .ph{grid-row:span 3}.rows b,.rows .addq{grid-column:2}.paybtns{grid-template-columns:1fr}}
+@media(min-width:761px){.tools>.sider{margin:0 auto 0 0}}

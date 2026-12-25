@@ -1,8 +1,60 @@
 /* Offers, products and moving strips, all from data/products.json */
 {
-  let data, active = 'all', list = [], slabs = [], pos = 0, goal = 0, speed = 0, raf = 0, shown = -1, w = 320;
+  let data, active = 'all', list = [], slabs = [], pos = 0, goal = 0, speed = 0, raf = 0, shown = -1, w = 320, was = null;
   const box = $('slices'), now = $('front');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // The picture in front is a stack of printed layers: it bends where it is touched, trails behind a swipe and settles.
+  // One canvas does it and moves to whichever slab is in front; at rest the plain photo shows and nothing runs
+  const layers = (() => {
+    if (calm) return { on() {}, lag() {}, touch() {}, hold() {} };
+    const N = 38, x = new Float32Array(N), v = new Float32Array(N), cv = document.createElement('canvas'), g = cv.getContext('2d'), M = .16;
+    let img, raf = 0, last = 0, held = -1, hot = 0, row = 0, woke = 0, cw = 0, ch = 0, src;
+    cv.className = 'lay'; cv.setAttribute('aria-hidden', 'true');
+    const near = (i, r) => Math.exp(-((i - r) ** 2) / 26);
+    const rest = () => { x.fill(0); v.fill(0); hot = 0; cv.style.opacity = 0; if (img) { img.style.opacity = ''; img.parentElement.classList.remove('bend'); } };
+    function size() {
+      const q = Math.min(devicePixelRatio || 1, lite ? 1.5 : 2), a = Math.round(w * q), b = Math.round(w * 1.25 * q);
+      if (a !== cw || b !== ch) { cw = a; ch = b; cv.width = Math.round(a * (1 + 2 * M)); cv.height = b; }
+      // The same crop the photo has on the page
+      const nw = img.naturalWidth, nh = img.naturalHeight, k = Math.max(cw / nw, ch / nh), sw = cw / k, sh = ch / k;
+      src = [(nw - sw) / 2, (nh - sh) * (img.parentElement.style.getPropertyValue('--y') ? 0 : .5), sw, sh];
+    }
+    function paint() {
+      const m = cw * M, u = cw / w; g.clearRect(0, 0, cv.width, ch);
+      for (let i = 0; i < N; i++) {
+        const y = Math.round(i * ch / N), h = Math.round((i + 1) * ch / N) - y, dx = x[i] * u, step = i < N - 1 ? Math.abs(x[i + 1] - x[i]) : 0;
+        g.fillStyle = i % 2 ? '#9fb2f2' : '#c9d6ff'; g.fillRect(m + dx * .55, y, cw, h);
+        g.drawImage(img, src[0], src[1] + y / ch * src[3], src[2], h / ch * src[3], m + dx, y, cw, h);
+        if (step > .15) { g.fillStyle = `rgba(10,16,32,${Math.min(.5, step * .13)})`; g.fillRect(m + dx, y + h - u, cw, u); }
+      }
+      if (hot > .03) { g.globalAlpha = hot; g.fillStyle = '#ffb27d'; g.fillRect(m + x[row] * u, Math.round(row * ch / N), cw, 2.5 * u); g.globalAlpha = 1; }
+    }
+    function tick(t) {
+      raf = 0; if (!img) return;
+      const max = w * M * .92; let busy = held >= 0 || hot > .03;
+      for (let n = Math.max(1, Math.min(3, Math.round((t - last) / 16.7))); n--;) {
+        for (let i = 0; i < N; i++) v[i] = (v[i] - x[i] * .022 + ((x[i - 1] ?? x[i]) + (x[i + 1] ?? x[i]) - 2 * x[i]) * .8) * .93;
+        for (let i = 0; i < N; i++) { x[i] += v[i]; if (Math.abs(x[i]) > max) { x[i] = Math.sign(x[i]) * max; v[i] = 0; } }
+        hot += ((held >= 0 ? 1 : 0) - hot) * .12;
+      }
+      last = t;
+      for (let i = 0; i < N && !busy; i++) busy = Math.abs(x[i]) > .2 || Math.abs(v[i]) > .1;
+      if (!busy) return rest();
+      paint(); cv.style.opacity = 1; img.style.opacity = 0; img.parentElement.classList.add('bend'); raf = requestAnimationFrame(tick);
+    }
+    const wake = () => { woke = performance.now(); if (raf || !img?.naturalWidth) return; size(); last = woke; raf = requestAnimationFrame(tick); };
+    const at = y => { const b = img.parentElement.getBoundingClientRect(); return Math.max(0, Math.min(N - 1, Math.floor((y - b.top) / b.height * N))); };
+    // Now and then a soft wave runs through the stack, so people see that it can be touched
+    setInterval(() => { if (img && !raf && !document.hidden && !box.classList.contains('off') && performance.now() - woke > 3600) { for (let i = 0; i < N; i++) v[i] += 7 * near(i, 3); wake(); } }, 1200);
+    return {
+      on(s) { if (img) { img.style.opacity = ''; img.parentElement?.classList.remove('bend'); } img = s?.querySelector('img'); if (!img) return; s.append(cv); if (img.naturalWidth) size(); else rest(); },
+      // The slab moved by d pixels: the held layer keeps up, or the bottom one when nobody holds it, and the others trail
+      lag(d) { if (!img || Math.abs(d) < .05) return; for (let i = 0; i < N; i++) v[i] -= d * .16 * (held >= 0 ? 1 - near(i, held) : 1 - i / N); wake(); },
+      touch(y, push) { if (!img) return; const r = at(y); for (let i = 0; i < N; i++) v[i] += push * near(i, r); wake(); },
+      hold(y) { if (y == null) { held = -1; return; } if (img) { held = row = at(y); wake(); } }
+    };
+  })();
 
   // Products are thick printed slabs in a 3D row. `pos` is the slab in front; it eases towards `goal`
   const loops = () => list.length > 4;
@@ -19,7 +71,9 @@
       s.firstElementChild.style.opacity = Math.min(.5, near * .22 + far * .12);
     });
     const front = wrap(Math.round(pos));
-    if (front !== shown) { shown = front; caption(); }
+    if (front !== shown) { shown = front; caption(); layers.on(slabs[front]); }
+    if (was !== null) layers.lag((was - pos) * .86 * w);
+    was = pos;
   }
   function step() {
     raf = 0;
@@ -36,7 +90,7 @@
     slabs.forEach((s, i) => s.classList.toggle('on', i === shown));
     now.innerHTML = `
       <div class="who"><h3><a href="${esc(productUrl(p))}">${esc(p.name)}</a></h3><p>${esc(p.note)}</p></div>
-      <div class="take"><b>${priceText(p)}</b><button class="btn" data-add="${esc(p.id)}">Add to cart</button><a class="btn line" href="${esc(productUrl(p))}">See details</a></div>
+      <div class="take"><b>${priceText(p)}</b>${cart.button(p)}<a class="btn line" href="${esc(productUrl(p))}">See details</a></div>
       <div class="arrows"><button data-go="-1" aria-label="Previous product">←</button><button data-go="1" aria-label="Next product">→</button><span>${shown + 1} of ${list.length}</span><a href="products.html">See all products</a></div>`;
   }
   now.addEventListener('click', e => {
@@ -48,7 +102,9 @@
   box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(Math.round(goal) + d); } });
 
   let drag = null;
-  box.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, from: pos, moved: 0, last: e.clientX, t: e.timeStamp, v: 0 }; });
+  const onFront = e => slabs[shown]?.contains(e.target), side = e => { const b = slabs[shown].getBoundingClientRect(); return e.clientX < b.left + b.width / 2 ? 1 : -1; };
+  box.addEventListener('pointerdown', e => { if (e.button) return; if (onFront(e)) { layers.hold(e.clientY); layers.touch(e.clientY, side(e) * 5); } drag = { x: e.clientX, from: pos, moved: 0, last: e.clientX, t: e.timeStamp, v: 0 }; });
+  box.addEventListener('pointermove', e => { if (!drag && e.pointerType === 'mouse' && onFront(e)) layers.touch(e.clientY, Math.max(-6, Math.min(6, e.movementX * .35))); });
   addEventListener('pointermove', e => {
     if (!drag) return;
     const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx));
@@ -60,7 +116,7 @@
     goal = pos = to; speed = 0; place();
   });
   const drop = e => {
-    if (!drag) return; const d = drag; drag = null; box.classList.remove('held');
+    if (!drag) return; const d = drag; drag = null; layers.hold(); box.classList.remove('held');
     if (d.moved > 6) return go(Math.round(pos - Math.max(-1.6, Math.min(1.6, d.v * 1.1))));
     if (e.type !== 'pointerup') return;
     const s = e.target.closest?.('.slab3'); if (!s || !box.contains(s)) return;
@@ -74,7 +130,7 @@
   const render = () => {
     list = data.products.filter(p => active === 'all' || p.category === active);
     box.innerHTML = list.map(p => `<div class="slab3" aria-hidden="true"${p.category === 'statues' ? ' style="--y:0%"' : ''}><i class="dim"></i><img src="${esc(photo(p.image))}" alt="" draggable="false" decoding="async"></div>`).join('');
-    slabs = [...box.children]; shown = -1; speed = 0;
+    slabs = [...box.children]; shown = -1; speed = 0; was = null;
     // A filter lands with a short roll in
     goal = loops() || list.length < 3 ? 0 : 1; pos = calm ? goal : goal - (loops() ? 1.6 : 1);
     w = slabs[0]?.offsetWidth || 320; place(); go(goal);
@@ -156,7 +212,7 @@
       return `<article class="rv ${kind}">${kind === 'gift' ? `<img class="pop" src="${esc(photo(r.image))}" alt="">` : ''}<div class="body"><div class="five" role="img" aria-label="${r.rating || 5} out of 5 stars">${[1, 2, 3, 4, 5].map(k => star(k <= (r.rating || 5))).join('')}</div><blockquote>${r.text.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ')}</blockquote><div class="who"><img src="${esc(photo(r.image))}" alt="" width="46" height="46" loading="lazy"><p><b>${esc(r.name)}</b>, ${esc(r.place)}<br>${r.product ? `<a href="product.html?id=${esc(r.product)}">${esc(r.item)}</a>` : esc(r.item)}</p></div>${r.sample ? '<small>Sample review, to be replaced</small>' : ''}</div>${extra[kind]}</article>`;
     }).join('') + `<article class="rv yours"><svg class="edge" aria-hidden="true"><rect x="2" y="2" rx="3"/></svg><div class="body"><blockquote>This card is waiting for you.</blockquote><p>Bought something from us? Tell us how it went.</p><a class="btn" href="${esc(waLink('Hi Sirpi, here is my review: '))}" target="_blank" rel="noopener">Send your review</a></div></article>`;
     const cards = [...row.children];
-    let k = -1, timer, hands = false;
+    let k = -1, timer, hands = false, wait = 0; // on phones a touch only pauses the row for a while, then it moves on by itself
     function play(card) {
       if (calm) return;
       card.classList.remove('act'); void card.offsetWidth; card.classList.add('act');
@@ -174,18 +230,26 @@
       if (scroll && (l < row.scrollLeft || l + c.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollTo({ left: l - pad, behavior: calm ? 'auto' : 'smooth' });
       play(c);
     };
-    const mine = () => { hands = true; clearInterval(timer); };
+    const mine = () => { hands = true; wait = performance.now() + 6000; if (!lite) clearInterval(timer); };
+    const middle = () => { const m = row.scrollLeft + row.clientWidth / 2, off = c => Math.abs(c.offsetLeft - row.offsetLeft + c.offsetWidth / 2 - m); return cards.reduce((a, c) => off(c) < off(a) ? c : a); };
+    const turn = () => {
+      if (document.hidden) return;
+      if (!lite) return row.matches(':hover,:focus-within') || show(k + 1, true);
+      if (performance.now() < wait || row.querySelector(':focus-visible')) return;
+      hands = false; k = (cards.indexOf(middle()) + 1) % cards.length; const c = cards[k];
+      row.scrollTo({ left: c.offsetLeft - row.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }); play(c);
+    };
     const step = d => { mine(); const w = cards[1].offsetLeft - cards[0].offsetLeft, max = row.scrollWidth - row.clientWidth, at = row.scrollLeft; row.scrollTo({ left: d > 0 && at > max - 8 ? 0 : d < 0 && at < 8 ? max : at + d * w, behavior: calm ? 'auto' : 'smooth' }); };
     $('rvNext').addEventListener('click', () => step(1)); $('rvPrev').addEventListener('click', () => step(-1));
     row.addEventListener('pointerdown', mine, { passive: true });
     row.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) mine(); }, { passive: true });
     cards.forEach(c => { c.addEventListener('pointerenter', e => e.pointerType === 'mouse' && play(c)); c.addEventListener('click', e => e.target.closest('a') || play(c)); });
     // After a swipe, whichever card is in the middle has its turn
-    let rest; row.addEventListener('scroll', () => { if (!hands) return; clearTimeout(rest); rest = setTimeout(() => { const m = row.scrollLeft + row.clientWidth / 2; play(cards.reduce((a, c) => Math.abs(c.offsetLeft - row.offsetLeft + c.offsetWidth / 2 - m) < Math.abs(a.offsetLeft - row.offsetLeft + a.offsetWidth / 2 - m) ? c : a)); }, 140); }, { passive: true });
+    let rest; row.addEventListener('scroll', () => { if (!hands) return; clearTimeout(rest); rest = setTimeout(() => play(middle()), 140); }, { passive: true });
     new IntersectionObserver(([e]) => {
       clearInterval(timer); row.classList.toggle('still', !e.isIntersecting);
-      if (!e.isIntersecting || hands || calm) return;
-      if (k < 0) show(0); timer = setInterval(() => document.hidden || row.matches(':hover,:focus-within') || show(k + 1, true), 3000);
+      if (!e.isIntersecting || (hands && !lite) || calm) return;
+      if (k < 0) show(0); timer = setInterval(turn, lite ? 4200 : 3000);
     }, { threshold: .35 }).observe(row);
   }
 

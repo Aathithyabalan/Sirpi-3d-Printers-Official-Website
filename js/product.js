@@ -9,6 +9,7 @@
       return;
     }
     document.title = `${p.name} | Sirpi 3D Printers`;
+    document.querySelectorAll('.top [data-wa],.dock [data-wa],.menu [data-wa]').forEach(a => setWa(a, `Hi Sirpi, I have a question about the ${p.name}.`));
     const cat = d.categories.find(c => c.id === p.category), pics = (p.images?.length ? p.images : [p.image]), priced = p.price != null;
     const others = [...d.products.filter(x => x !== p && x.category === p.category), ...d.products.filter(x => x.category !== p.category)];
     const pair = others.slice(0, 2), key = p.category === 'keychains', ship = /shipping included/i.test(p.note), fields = p.fields || [], vals = fields.map(() => '');
@@ -58,7 +59,7 @@
       <section class="revs" id="reviews"><h2>Bought one? Be the first to review it.</h2>
         <div class="rate"><div class="stars" id="stars" role="group" aria-label="Your rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-pressed="false" aria-label="${n} star${n > 1 ? 's' : ''}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13.500 14.500 1.600-10.800 9.900 3 14.500L24 36.200 11.300 43.500l3-14.500L3.500 19.100 18 17.500z"/></svg></button>`).join('')}</div>
         <a class="sendrev" id="rev"><span id="revT">Write a review</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div></section>
-      <div class="foot-buy"><b>${priceText(p)}</b><button class="btn" id="add2">Add to cart</button></div>`;
+      <div class="foot-buy"><div><b>${priceText(p)}</b><button class="incart" data-cart data-incart hidden></button></div><button class="btn" id="add2">Add to cart</button></div>`;
 
     // The bottom buy bar appears only once the main price and buttons have scrolled away
     new IntersectionObserver(([e]) => document.querySelector('.foot-buy').classList.toggle('buyon', !e.isIntersecting), { rootMargin: '0px 0px 99999px 0px' }).observe(document.querySelector('.till'));
@@ -93,7 +94,9 @@
       qty.value = Math.max(1, count() + +b.dataset.q); update();
     });
     update();
-    $('add').onclick = $('add2').onclick = () => cart.add(p.id, count(), opts());
+    const done = b => { b.classList.add('okd'); b.textContent = 'Added'; clearTimeout(b.t); b.t = setTimeout(() => { b.classList.remove('okd'); b.textContent = b.id === 'fAdd' ? 'Add all to cart' : 'Add to cart'; }, 1800); };
+    $('add').onclick = $('add2').onclick = e => { cart.add(p.id, count(), opts(), e.currentTarget); done(e.currentTarget); };
+    cart.refresh();
     // Tap a star to rate; the button then carries that rating into the WhatsApp message
     const stars = $('stars');
     const rate = n => {
@@ -111,7 +114,7 @@
       $('fSum').textContent = `${l.length} ${l.length === 1 ? 'item' : 'items'}. ${t ? `Listed total ${rupees(t)}` : ''}${t && ask ? ', plus ' : ''}${ask ? `${ask} priced on request` : ''}`;
     };
     document.querySelector('.set').addEventListener('change', sumSet); sumSet();
-    $('fAdd').onclick = () => picked().forEach(x => cart.add(x.id, 1, x === p ? opts() : []));
+    $('fAdd').onclick = e => { const l = picked(); l.forEach((x, i) => cart.add(x.id, 1, x === p ? opts() : [], i ? null : e.currentTarget)); if (l.length) done(e.currentTarget); };
 
     /* Photo slab: every half turn shows the next photo. The picture swaps while the slab is edge-on, so it is never seen */
     const show = $('show'), block = $('block'), faces = [...block.querySelectorAll('.fc')], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
