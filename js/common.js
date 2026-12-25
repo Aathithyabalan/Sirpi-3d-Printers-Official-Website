@@ -41,6 +41,18 @@ function keychainParts(raw, { font = 'Chunky', shape = 'None' } = {}) {
     face: c => face(`fill="${c}"`)
   };
 }
+// The name keychain being designed. The maker and the printer section share it, so both always show the same piece
+const palette = [['White', '#ffffff'], ['Gold', '#e3b341'], ['Orange', '#ff6b1a'], ['Cyan', '#19c3dc'], ['Red', '#e0252b'], ['Black', '#1d2130']];
+const design = { name: 'Kavin', text: palette[0], base: palette[5], font: 'Chunky', shape: 'None' };
+// The same piece as a stack of cut layers that can be turned in 3D
+function solidKeychain(raw, d) {
+  const p = keychainParts(raw, d), s = lite ? 4 : 2; let html = ''; // phones draw half the layers
+  const layer = (z, body) => `<svg viewBox="${p.viewBox}" style="transform:translateZ(${z}px)" aria-hidden="true">${body}</svg>`;
+  const mix = (c, n) => `color-mix(in srgb, ${c} ${n}%, #000)`;
+  for (let i = 0; i <= 16 / s; i++) html += layer(i * s - 14, p.base(i === 16 / s || i === 0 ? d.base[1] : mix(d.base[1], i % 2 ? 58 : 70)));
+  for (let i = 0; i <= (lite ? 2 : 5); i++) html += layer(4 + i * (lite ? 5 : 2), p.face(i === (lite ? 2 : 5) ? d.text[1] : mix(d.text[1], i % 2 ? 72 : 62)));
+  return { html, width: p.width };
+}
 function flatKeychain(raw, color, base = '#23252e') {
   const p = keychainParts(raw); let out = '';
   for (let i = 9; i > 0; i--) out += `<g transform="translate(${i} ${i})">${p.base('#0b0c12')}</g>`;
@@ -105,7 +117,7 @@ const published = () => fetch('data/products.json', { cache: 'no-cache' }).then(
   if (!r.ok) throw Error(r.status);
   return r.json();
 });
-const store = (previewing ? draft().catch(published) : published()).then(d => { whatsapp = d.store.whatsapp; smaller = d.small || {}; return d; });
+const store = (previewing ? draft().catch(published) : published()).then(d => { whatsapp = d.store.whatsapp; smaller = d.small || {}; d.products.forEach(p => { if (d.store.hidePrices || p.hidePrice) p.price = null; }); return d; }); // prices the owner has switched off read "Price on request"
 // Phones get a lighter copy of a photo when the list has one
 let smaller = {};
 const photo = src => (lite && smaller[src]) || src;
@@ -196,7 +208,7 @@ const watchPrints = (root = document) => root.querySelectorAll('.pr:not(.seen)')
 watchPrints();
 store.then(d => {
   wire();
-  document.querySelectorAll('footer a[href*="instagram.com"]').forEach(a => a.href = d.store.instagram);
+  document.querySelectorAll('[data-ig],footer a[href*="instagram.com"]').forEach(a => a.href = d.store.instagram);
   document.querySelectorAll('[data-tel]').forEach(a => a.href = 'tel:' + (d.store.phones[0] || '+' + d.store.whatsapp).replace(/[^\d+]/g, ''));
   $('tel').innerHTML = d.store.phones.map(n => `<a href="tel:${esc(n.replace(/\s/g, ''))}">${esc(n)}</a>`).join('');
 }, () => {});

@@ -14,7 +14,6 @@
   // Links such as #studio-batch open the right maker
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href*="#studio-"]'); if (!a) return;
-    if (a.id === 'pSpin') { $('nm').value = $('pName').value; build(); }
     e.preventDefault(); openTab(a.hash.slice(8)); studio.scrollIntoView();
   });
 
@@ -28,7 +27,6 @@
     el.innerHTML = list.map(([n, h], i) => `<button type="button" aria-label="${n}" title="${n}" aria-pressed="${i === start}" data-i="${i}" style="background:${h}"></button>`).join('');
     el.addEventListener('click', e => { if (e.target.dataset.i) { choose(el, e.target); onPick(list[e.target.dataset.i]); } });
   };
-  const palette = [['White', '#ffffff'], ['Gold', '#e3b341'], ['Orange', '#ff6b1a'], ['Cyan', '#19c3dc'], ['Red', '#e0252b'], ['Black', '#1d2130']];
 
   // The order buttons play their click hint only while in view
   studio.querySelectorAll('.tapme').forEach(b => new IntersectionObserver(([e]) => b.classList.toggle('hint', e.isIntersecting)).observe(b));
@@ -58,22 +56,18 @@
   });
 
   /* ----- Name keychain ----- */
-  const pick = { text: palette[0], base: palette[5], font: 'Chunky', shape: 'None' };
+  const pick = design;
   const kc = $('kc'), bench = $('bench');
-  function build() {
-    const raw = $('nm').value.trim() || 'Name', p = keychainParts(raw, pick);
-    const layer = (z, body) => `<svg viewBox="${p.viewBox}" style="transform:translateZ(${z}px)" aria-hidden="true">${body}</svg>`;
-    const mix = (c, n) => `color-mix(in srgb, ${c} ${n}%, #000)`;
-    let html = '';
-    const s = lite ? 4 : 2; // phones draw half the layers
-    for (let i = 0; i <= 16 / s; i++) html += layer(i * s - 14, p.base(i === 16 / s || i === 0 ? pick.base[1] : mix(pick.base[1], i % 2 ? 58 : 70)));
-    for (let i = 0; i <= (lite ? 2 : 5); i++) html += layer(4 + i * (lite ? 5 : 2), p.face(i === (lite ? 2 : 5) ? pick.text[1] : mix(pick.text[1], i % 2 ? 72 : 62)));
-    kc.innerHTML = html;
+  function build(quiet) {
+    const raw = pick.name = $('nm').value.trim() || 'Name', p = solidKeychain(raw, pick);
+    kc.innerHTML = p.html;
     kc.style.maxWidth = Math.min(720, p.width * 1.7) + 'px';
     kc.setAttribute('aria-label', `${pick.text[0]} keychain on a ${pick.base[0].toLowerCase()} base with the name ${raw}`);
     setWa($('kcOrder'), `Hi Sirpi, I would like a name keychain.\nName: ${raw}\nLetters: ${pick.text[0]}\nBase: ${pick.base[0]}\nLettering: ${pick.font}\nShape: ${pick.shape}`);
+    if (quiet !== true) document.dispatchEvent(new CustomEvent('design', { detail: 'maker' }));
   }
-  $('nm').addEventListener('input', build);
+  document.addEventListener('design', e => { if (e.detail !== 'printer') return; $('nm').value = pick.name; choose($('cText'), $('cText').children[palette.indexOf(pick.text)]); choose($('cBase'), $('cBase').children[palette.indexOf(pick.base)]); if (made.has('name')) build(true); });
+  $('nm').addEventListener('input', () => build());
   swatchRow($('cText'), palette, 0, c => { pick.text = c; build(); });
   swatchRow($('cBase'), palette, 5, c => { pick.base = c; build(); });
   optionRow($('cFont'), Object.keys(fonts), f => { pick.font = f; build(); });
@@ -235,6 +229,6 @@
   $('names').addEventListener('input', batch);
   optionRow($('bMix'), Object.keys(mixes), m => { mix = m; batch(); });
 
-  makers.name = build; makers.batch = batch;
+  makers.name = () => build(true); makers.batch = batch;
   near(studio, () => make(studio.dataset.tab));
 }

@@ -717,7 +717,7 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 .reset:hover{background:var(--pale)}.reset svg{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .form .oend .tapme{position:relative;isolation:isolate;overflow:hidden;min-height:58px;padding:0 54px 0 18px;transition:transform .12s}.form .oend .tapme:active{transform:scale(.97)}
 .wash{position:absolute;z-index:-1;right:33px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:#fff;transform:scale(0)}
-.ptr{position:absolute;right:14px;top:50%;width:28px;height:28px;margin-top:-9px;transform-origin:20% 10%}.ptr svg{display:block;width:100%;height:100%;fill:#fff;stroke:#0a1020;stroke-width:1.7;stroke-linejoin:round}
+.ptr{position:absolute;right:10px;top:50%;width:36px;height:36px;margin-top:-13px;background:url(../assets/ui/nav.webp) center/contain no-repeat;transform-origin:12% 10%}
 /* One round: the arrow clicks, white spreads from the tip, it clicks again and the green comes back */
 @media(prefers-reduced-motion:no-preference){.hint .ptr{animation:ptrTap 4.4s ease-in-out infinite}.hint .wash{animation:washIn 4.4s ease-in-out infinite}.tapme.hint{animation:tapInk 4.4s ease-in-out infinite}.tapme.hint>span{animation:tapDip 4.4s ease-in-out infinite}}
 @keyframes ptrTap{0%,100%{transform:translate(9px,11px)}14%{transform:none}19%{transform:scale(.76)}25%{transform:none}44%{transform:translate(9px,11px)}60%{transform:none}65%{transform:scale(.76)}71%{transform:none}90%{transform:translate(9px,11px)}}
@@ -728,3 +728,11 @@ body>footer .road{width:calc(100% + var(--pad)*2)}
 @media(max-width:339px){.dock a{font-size:11.5px;letter-spacing:-.02em}}
 @media(max-width:760px){body>footer{padding-bottom:calc(68px + env(safe-area-inset-bottom))}}
 @media(max-width:359px){.form .oend .tapme{padding:0 46px 0 12px;white-space:normal;line-height:1.2}}
+/* Finished keychain in the printer section */
+.fin{position:absolute;inset:0;display:grid;place-items:center;perspective:1300px;visibility:hidden}.done .fin{visibility:visible}.fin .kc{transform:rotateX(20deg) rotateY(-24deg) rotateZ(-4deg)}
+.bed{transition:background-color .9s}.bed.done{background:var(--blue)}.bed canvas{transition:opacity .7s}.bed.done canvas{opacity:0}
+/* Instagram in the header: phones get slightly smaller boxes so all four fit */
+.i3.insta>i{background-image:url(../assets/ui/insta.webp)}
+@media(max-width:480px){.top{gap:5px}.top .logo img{width:84px;height:auto}.top .bag,.top .ring3{width:40px;height:42px}.top .bag .i3,.top .ring3 .i3{width:30px;height:30px}.top .menu summary{width:38px}}
+@media(max-width:359px){.top{gap:4px}.top .logo img{width:70px}.top .bag,.top .ring3{width:36px;height:40px}.top .bag .i3,.top .ring3 .i3{width:28px;height:28px}.top .menu summary{width:34px}}
+.printer .title{margin-bottom:clamp(20px,2.4vw,34px)}

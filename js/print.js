@@ -1,21 +1,27 @@
 /* Watch your name get printed: turns lettering into printer moves and draws them.
-   Each frame only adds the newest bit of filament, so it stays light on any device. */
+   Each frame only adds the newest bit of filament, so it stays light on any device.
+   It prints the design from the name maker, then the finished piece lifts off the bed. */
 {
   const bed = $('bed'), cv = $('bedCanvas'), g = cv.getContext('2d'), tip = $('tip'), gantry = $('gantry'), input = $('pName');
-  const cols = [['Copper', '#e8823a'], ['Blue', '#4f74ff'], ['Gold', '#e3b341'], ['White', '#ffffff']];
-  const BASE = 5, TOP = 6, LAYERS = BASE + TOP, SECONDS = 15;
-  let col = cols[0][1], plan = [], total = 1, view, at = 0, move = 0, seg = 0, into = 0, going = false, visible = false, last = 0, layerShown = -1;
+  const BASE = 5, TOP = 6, LAYERS = BASE + TOP, SECONDS = 11;
+  let plan = [], total = 1, view, at = 0, move = 0, seg = 0, into = 0, going = false, visible = false, last = 0, layerShown = -1;
 
-  $('pCol').innerHTML = cols.map(([n, h], i) => `<button aria-label="${n}" title="${n}" aria-pressed="${!i}" data-i="${i}" style="background:${h}"></button>`).join('');
+  const fin = $('pFinal'), kc = $('pKc'), rows = [['pCol', 'text'], ['pBase', 'base']];
+  rows.forEach(([id]) => $(id).innerHTML = palette.map(([n, h], i) => `<button type="button" aria-label="${n}" title="${n}" data-i="${i}" style="background:${h}"></button>`).join(''));
+  const showDesign = () => { if (document.activeElement !== input) input.value = design.name; rows.forEach(([id, k]) => choose($(id), $(id).children[palette.indexOf(design[k])])); };
+  showDesign();
 
   // Lettering to a grid of filled cells, once wide for the base and once plain for the letters
   function masks(name) {
-    const f = fonts.Chunky, text = name.toLocaleUpperCase(), w = Math.ceil(measure(text, f.css)) + 100, h = 150;
+    const f = fonts[design.font], text = f.upper ? name.toLocaleUpperCase() : name, textW = Math.max(measure(text, f.css), 50), mark = shapes[design.shape] && new Path2D(shapes[design.shape]);
+    const w = Math.ceil(textW + (mark ? 104 : 0)) + 108, h = 150;
     const paint = base => {
       const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true });
-      x.font = `800 100px ${f.css},sans-serif`; x.lineJoin = 'round'; x.lineWidth = 28;
+      x.font = `800 100px ${f.css},sans-serif`; x.lineJoin = 'round'; x.lineWidth = 30;
       x.fillText(text, 78, 108);
-      if (base) { x.strokeText(text, 78, 108); x.lineWidth = 13; x.beginPath(); x.arc(36, 74, 20, 0, 7); x.stroke(); }
+      if (base) x.strokeText(text, 78, 108);
+      if (mark) { x.save(); x.translate(textW + 98, 28); x.fill(mark); if (base) x.stroke(mark); x.restore(); }
+      if (base) { x.lineWidth = 15; x.beginPath(); x.arc(40, 72, 19, 0, 7); x.stroke(); }
       const d = x.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h);
       for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 127 ? 1 : 0;
       return m;
@@ -57,7 +63,8 @@
     }
     return out;
   }
-  const tone = (hex, k) => `rgb(${[1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).join()})`;
+  const tone = (hex, k) => `rgb(${[1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k + (1 - k) * (dark(hex) ? 90 : 0))).join()})`;
+  function dark(hex) { return parseInt(hex.slice(3, 5), 16) < 70 && parseInt(hex.slice(1, 3), 16) < 90; } // black filament needs lighter lines, or its layers vanish
 
   const A = -.2, cosA = Math.cos(A), sinA = Math.sin(A), TILT = .66, RISE = 3.1;
   const flat = (x, y, z) => [x * cosA - y * sinA, (x * sinA + y * cosA) * TILT - z * RISE];
@@ -68,13 +75,13 @@
   let job = 0;
   async function prepare() {
     const mine = ++job, stale = () => mine !== job;
-    const m = masks(input.value.trim() || 'Sirpi'); await breathe(); if (stale()) return false;
+    const m = masks(design.name); await breathe(); if (stale()) return false;
     const parts = { base: outlines(m.base, m.w, m.h) }; await breathe(); if (stale()) return false;
     parts.face = outlines(m.face, m.w, m.h); await breathe(); if (stale()) return false;
     const fills = {}, next = []; let sum = 0;
     for (let z = 0; z < LAYERS; z++) {
       const letters = z >= BASE, solid = z === BASE - 1 || z === LAYERS - 1, mask = letters ? m.face : m.base;
-      const c = letters ? col : '#dfe5f7', k = z % 2 ? .84 : .94, key = [letters, solid, z % 2].join();
+      const c = (letters ? design.text : design.base)[1], k = z % 2 ? .84 : .94, key = [letters, solid, z % 2].join();
       const push = (pts, edge) => {
         let len = 0; const cum = [0];
         for (let i = 1; i < pts.length; i++) cum.push(len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -92,13 +99,16 @@
     shape = m; if (!m) return;
     const W = bed.clientWidth, H = bed.clientHeight, dpr = Math.min(devicePixelRatio || 1, lite ? 1.5 : 2);
     cv.width = W * dpr; cv.height = H * dpr;
-    const cs = [[0, 0], [m.w, 0], [0, m.h], [m.w, m.h]].flatMap(p => [flat(p[0], p[1], 0), flat(p[0], p[1], LAYERS)]);
+    const cs = [[-30, -20], [m.w + 30, -20], [-30, m.h + 20], [m.w + 30, m.h + 20]].flatMap(p => [flat(p[0], p[1], 0), flat(p[0], p[1], LAYERS)]);
     const x0 = Math.min(...cs.map(c => c[0])), x1 = Math.max(...cs.map(c => c[0])), y0 = Math.min(...cs.map(c => c[1])), y1 = Math.max(...cs.map(c => c[1]));
     const head = lite ? 74 : 100, k = Math.min((W - 40) / (x1 - x0), (H - head - 40) / (y1 - y0), 2.4);
     view = { k, x: (W - (x0 + x1) * k) / 2, y: head + (H - head - 24 - (y1 - y0) * k) / 2 - y0 * k };
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineCap = g.lineJoin = 'round';
-    // The print bed
-    g.strokeStyle = '#26314f'; g.lineWidth = 1; g.beginPath();
+    // The print bed: a pale plate, so every filament colour stands out
+    const sq = [[-60, -40], [m.w + 60, -40], [m.w + 60, m.h + 40], [-60, m.h + 40]].map(p => at2d(p, 0));
+    const plate = (dy, c) => { g.fillStyle = c; g.beginPath(); sq.forEach((p, i) => i ? g.lineTo(p[0], p[1] + dy) : g.moveTo(p[0], p[1] + dy)); g.closePath(); g.fill(); };
+    plate(9, '#44548f'); plate(0, '#9fb1ee');
+    g.strokeStyle = '#b4c3f5'; g.lineWidth = 1; g.beginPath();
     for (let x = -60; x <= m.w + 60; x += 30) { const a = at2d([x, -40], 0), b = at2d([x, m.h + 40], 0); g.moveTo(...a); g.lineTo(...b); }
     for (let y = -40; y <= m.h + 40; y += 30) { const a = at2d([-60, y], 0), b = at2d([m.w + 60, y], 0); g.moveTo(...a); g.lineTo(...b); }
     g.stroke();
@@ -125,29 +135,41 @@
       if (into >= p.len - 1e-6) { move++; seg = 1; into = 0; }
     }
   }
+  // The printed piece leaves the bed, turns to face you and stays, swaying a little
+  function finish(quick) {
+    const p = solidKeychain(design.name, design), W = bed.clientWidth, H = bed.clientHeight, w = Math.min(W * (lite ? .9 : .62), p.width * 1.8, (H - 90) / 160 * p.width), c = at2d([shape.w / 2, 70], LAYERS / 2);
+    kc.innerHTML = p.html; kc.style.width = w + 'px'; bed.classList.add('done'); $('pLayer').textContent = 'Finished';
+    size(); // an empty bed again
+    if (quick || calm) return;
+    kc.getAnimations().forEach(a => a.cancel());
+    kc.animate([{ transform: `translate(${c[0] - W / 2}px,${c[1] - H / 2}px) scale(${p.width * view.k / w}) rotateX(48.7deg) rotateY(0deg) rotateZ(-11.5deg)`, easing: 'cubic-bezier(.4,0,.2,1)' }, { transform: 'translate(0px,0px) scale(1) rotateX(20deg) rotateY(-24deg) rotateZ(-4deg)' }], { duration: 1500 })
+      .onfinish = () => kc.animate([{ transform: 'rotateX(20deg) rotateY(-24deg) rotateZ(-4deg)' }, { transform: 'rotateX(14deg) rotateY(22deg) rotateZ(-2deg)' }], { duration: 3600, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+  }
   function tick(t) {
     if (!going) return;
     if (!visible) { going = false; return; }
     const dt = Math.min(50, t - (last || t)); last = t;
     advance(total * dt / 1000 / SECONDS); place();
-    if (move >= plan.length) { going = false; bed.classList.add('done'); return; }
+    if (move >= plan.length) { going = false; finish(); return; }
     requestAnimationFrame(tick);
   }
   const run = () => { if (!going && visible && !calm && move < plan.length) { going = true; last = 0; requestAnimationFrame(tick); } };
   async function begin() {
     going = false; if (!await prepare()) return;
-    bed.classList.remove('done'); restart(calm ? Infinity : 0);
-    if (calm) bed.classList.add('done'); run();
+    bed.classList.remove('done'); kc.getAnimations().forEach(a => a.cancel()); kc.innerHTML = '';
+    restart(0); if (calm) finish(true); else run();
   }
   let wait;
-  input.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(begin, 350); });
-  $('pCol').addEventListener('click', e => { if (e.target.dataset.i) { choose($('pCol'), e.target); col = cols[e.target.dataset.i][1]; begin(); } });
+  const again = () => { clearTimeout(wait); wait = setTimeout(() => ready && begin(), 350); }, tell = () => { document.dispatchEvent(new CustomEvent('design', { detail: 'printer' })); again(); };
+  input.addEventListener('input', () => { design.name = input.value.trim() || 'Name'; tell(); });
+  rows.forEach(([id, k]) => $(id).addEventListener('click', e => { if (e.target.dataset.i) { design[k] = palette[e.target.dataset.i]; showDesign(); tell(); } }));
+  document.addEventListener('design', e => { if (e.detail === 'maker') { showDesign(); again(); } });
   $('pAgain').addEventListener('click', begin);
   let w0 = 0;
-  new ResizeObserver(() => { if (!shape || bed.clientWidth === w0) return; w0 = bed.clientWidth; const was = at; size(); restart(was); run(); }).observe(bed);
+  new ResizeObserver(() => { if (!shape || bed.clientWidth === w0) return; w0 = bed.clientWidth; if (bed.classList.contains('done')) return finish(true); const was = at; size(); restart(was); run(); }).observe(bed);
   let ready = false;
   new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
+    visible = e.isIntersecting; kc.getAnimations().forEach(a => visible ? a.play() : a.pause());
     if (visible && !ready) { ready = true; fontsReady.then(begin); } else if (visible) run();
   }, { threshold: .15 }).observe(bed);
 }
