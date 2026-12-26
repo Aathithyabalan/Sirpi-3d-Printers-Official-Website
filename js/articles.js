@@ -38,10 +38,15 @@
     const main = document.querySelector('.gu-main'), items = [...document.querySelectorAll('.gu-list>li')];
     if (main && !calm) thread(main, items);
     else { const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .2 }); items.forEach(l => io.observe(l)); }
-    // The line beside the contents is filled up to the part being read
-    const links = [...document.querySelectorAll('.gu-toc a')], heads = [...document.querySelectorAll('.gu-text h2')]; if (!links.length) return;
-    let wait = false; const mark = () => { wait = false; let n = -1; heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * .4) n = i; }); links.forEach((a, i) => { a.classList.toggle('past', i <= n); i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }); };
-    addEventListener('scroll', () => { if (!wait) { wait = true; requestAnimationFrame(mark); } }, { passive: true }); mark();
+    // The contents list marks the part being read. On a wide screen it stays open beside the text
+    const toc = document.querySelector('.ar-toc'), links = [...document.querySelectorAll('.ar-toc a')], heads = [...document.querySelectorAll('.ar-text h2:not(.notes)')];
+    const share = document.querySelector('[data-share]');
+    if (share) share.onclick = async () => { try { await navigator.clipboard.writeText(share.dataset.share); share.textContent = 'Link copied'; } catch { share.textContent = 'Could not copy'; } setTimeout(() => { share.textContent = 'Copy link'; }, 2000); };
+    if (!links.length) return;
+    const wide = matchMedia('(min-width:1000px)'), fit = () => { toc.open = wide.matches; }; fit(); wide.addEventListener('change', fit);
+    toc.addEventListener('click', e => { if (wide.matches) { if (e.target.closest('summary')) e.preventDefault(); } else if (e.target.closest('a')) toc.open = false; });
+    let wait = false; const mark = () => { wait = false; let n = -1; heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * .35) n = i; }); links.forEach((a, i) => { if (i !== n) a.removeAttribute('aria-current'); else if (!a.hasAttribute('aria-current')) a.setAttribute('aria-current', 'true'); }); };
+    if (wide.matches) { addEventListener('scroll', () => { if (!wait) { wait = true; requestAnimationFrame(mark); } }, { passive: true }); mark(); }
   };
   if (!previewing) move();
   else store.then(d => new Promise((ok, no) => {

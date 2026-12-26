@@ -56,9 +56,9 @@
       steps: ['Title and photo', 'Article', 'Product'], need: ['title', 'summary', 'body', 'image'], done: a => [a.title.trim() && a.summary.trim() && a.image, a.body.trim(), a.product],
       look: a => [a.image, a.title || 'Article title', a.summary, '', ''],
       name: 'Articles', one: 'article', title: a => a.title, sub: a => a.summary, pic: a => a.image,
-      blank: () => ({ id: '', title: '', summary: '', image: '', alt: '', product: '', date: today(), body: '' }),
+      blank: () => ({ id: '', title: '', summary: '', image: '', alt: '', product: '', date: today(), points: '', body: '' }),
       fields: () => [['title', 'Title', 'text', 'Write it the way a customer would search. For example: How much does a 3D printed statue cost?', 0], ['summary', 'Short summary', 'area', 'One or two sentences, up to 160 letters. Google often shows this under the title.', 0], ['image', 'Photo', 'pic', '', 0], ['alt', 'What the photo shows', 'text', 'For example: A white 3D printed statue. This helps people who cannot see it, and Google.', 0],
-        ['body', 'Article', 'long', 'Leave an empty line between paragraphs. Start a line with # for a heading, or with - for a list. A heading that ends with ? is also shown under Quick answers on the articles page.', 1], ['product', 'Product shown at the end', 'pick', [['', 'None'], ...doc.products.map(p => [p.id, p.name])], 2]],
+        ['points', 'Key points', 'area', 'Optional. Three or four short lines with the most important facts, one on each line. They are shown in a box at the top.', 1], ['body', 'Article', 'long', 'Leave an empty line between paragraphs. Start a line with # for a heading, with - for a list, or with > for a tip. A heading that ends with ? is also shown under Quick answers on the articles page.', 1], ['product', 'Product shown at the end', 'pick', [['', 'None'], ...doc.products.map(p => [p.id, p.name])], 2]],
       check: a => [!a.title.trim() && ['needs a title', 0], !a.summary.trim() && ['needs a short summary', 0], !a.image && ['needs a photo', 0], !a.body.trim() && ['needs the article text', 1]].filter(Boolean)
     },
     shop: { name: 'Shop', steps: ['Contact', 'Moving strip', 'About page', 'Backup'], need: ['whatsapp', 'instagram'] }
@@ -133,7 +133,7 @@
     if (type === 'text') html = `<input ${d} value="${esc(v)}">`;
     if (type === 'price') html = `<span class="ad-rs">₹<input ${d} inputmode="decimal" placeholder="On request" value="${v ?? ''}"></span>`;
     if (type === 'area') html = `<textarea ${d} rows="5">${esc(v)}</textarea>`;
-    if (type === 'long') html = `<div class="ad-write"><button type="button" class="btn line" data-ins="# ">Heading</button><button type="button" class="btn line" data-ins="- ">List</button></div><textarea ${d} rows="18">${esc(v)}</textarea>`;
+    if (type === 'long') html = `<div class="ad-write"><button type="button" class="btn line" data-ins="# ">Heading</button><button type="button" class="btn line" data-ins="- ">List</button><button type="button" class="btn line" data-ins="> ">Tip</button></div><textarea ${d} rows="18">${esc(v)}</textarea>`;
     if (type === 'lines') html = `<textarea ${d} rows="${Math.max(4, Math.min(9, (v || []).length + 1))}">${esc((v || []).join('\n'))}</textarea>`;
     if (type === 'pick') html = `<select ${d}>${extra.map(([a, b]) => `<option value="${esc(a)}"${a === (v || '') ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
     if (type === 'stars') html = `<div class="ad-stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" class="${n <= v ? 'on' : ''}" aria-pressed="${n === v}" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`).join('')}</div>`;
@@ -287,7 +287,7 @@
   function ready(d) {
     const c = copy(d);
     c.products.forEach(p => { p.name = p.name.trim(); p.fields = (p.fields || []).filter(f => f.label.trim()); if (p.image !== p.images?.[0] && p.images?.length) p.image = p.images[0]; });
-    c.articles.forEach(a => { ['title', 'summary', 'body', 'alt'].forEach(k => a[k] = (a[k] || '').trim()); });
+    c.articles.forEach(a => { ['title', 'summary', 'body', 'alt', 'points'].forEach(k => a[k] = (a[k] || '').trim()); });
     const s = c.store; s.phones = s.phones.filter(p => p.number.trim()).map(p => ({ ...p, number: p.number.trim(), name: (p.name || '').trim() })); ['email', 'address', 'map', 'instagram'].forEach(k => s[k] = s[k].trim());
     return c;
   }
