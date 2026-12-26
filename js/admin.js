@@ -3,7 +3,7 @@
    - "Preview site" opens the real website with that draft;
    - "Publish" commits the draft to the GitHub repository with the owner's own access key. */
 {
-  const REPO = 'Aathithyabalan/Sirpi-3d-Printers-Official-Website', BRANCHES = ['main', 'gh-pages'], FILE = 'data/products.json';
+  const REPO = 'Aathithyabalan/Sirpi-3d-Printers-Official-Website', BRANCHES = ['main', 'gh-pages'], FILE = 'data/products.json', WORDS = 'data/articles.json';
   const $ = id => document.getElementById(id), copy = o => JSON.parse(JSON.stringify(o));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -52,18 +52,30 @@
         ['card', 'Card style', 'pick', [['print', 'Printed sheet'], ['tag', 'Keychain tag'], ['slot', 'Rack slot'], ['key', 'Keyboard key'], ['gift', 'Gift box']], 2], ['sample', 'This is a sample, not a real review', 'tick', null, 0]],
       check: r => [!r.name.trim() && ['needs a name', 0], !r.text.trim() && ['needs the review text', 1], !r.image && ['needs a photo', 2]].filter(Boolean)
     },
+    articles: {
+      steps: ['Title and photo', 'Article', 'Product'], need: ['title', 'summary', 'body', 'image'], done: a => [a.title.trim() && a.summary.trim() && a.image, a.body.trim(), a.product],
+      look: a => [a.image, a.title || 'Article title', a.summary, '', ''],
+      name: 'Articles', one: 'article', title: a => a.title, sub: a => a.summary, pic: a => a.image,
+      blank: () => ({ id: '', title: '', summary: '', image: '', alt: '', product: '', date: today(), body: '' }),
+      fields: () => [['title', 'Title', 'text', 'Write it the way a customer would search. For example: How much does a 3D printed statue cost?', 0], ['summary', 'Short summary', 'area', 'One or two sentences, up to 160 letters. Google often shows this under the title.', 0], ['image', 'Photo', 'pic', '', 0], ['alt', 'What the photo shows', 'text', 'For example: A white 3D printed statue. This helps people who cannot see it, and Google.', 0],
+        ['body', 'Article', 'long', 'Leave an empty line between paragraphs. Start a line with # for a heading, or with - for a list.', 1], ['product', 'Product shown at the end', 'pick', [['', 'None'], ...doc.products.map(p => [p.id, p.name])], 2]],
+      check: a => [!a.title.trim() && ['needs a title', 0], !a.summary.trim() && ['needs a short summary', 0], !a.image && ['needs a photo', 0], !a.body.trim() && ['needs the article text', 1]].filter(Boolean)
+    },
     shop: { name: 'Shop', steps: ['Contact', 'Moving strip', 'About page', 'Backup'], need: ['whatsapp', 'instagram'] }
   };
   const SHOP = () => [[doc.store, 'whatsapp', 'WhatsApp number for orders', 'text', 'Every WhatsApp button uses this number. Country code first, digits only. For example 917397044104.', 0], [doc.store, 'phones', 'Phone numbers', 'phones', 'The first number is the one behind the Call button.', 0], [doc.store, 'instagram', 'Instagram link', 'text', '', 0],
     [doc.store, 'email', 'Email', 'text', 'Leave this empty if you do not want to show one.', 0], [doc.store, 'address', 'Town or full address', 'text', '', 0], [doc.store, 'map', 'Google Maps link', 'text', 'In Google Maps, open your shop, tap Share and copy the link. You can leave this empty.', 0], [doc.store, 'hours', 'Opening hours', 'lines', 'One on each line. For example: Monday to Saturday, 10 am to 7 pm. You can leave this empty.', 0],
     [doc, 'ticker', 'Words in the moving strip', 'lines', 'One on each line.', 1], [doc.about, 'title', 'About page heading', 'text', '', 2], [doc.about, 'text', 'About page text', 'lines', 'Each line becomes a paragraph.', 2]];
+  const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+  // Articles live in their own file, so the other pages do not have to load them. Here they are part of the same draft
+  const join = (d, l) => { delete d.articles; d.articles = l; return d; };
   const fill = d => { d.about ||= { title: 'Sirpi means sculptor.', text: [] }; d.small ||= {}; const s = d.store; s.phones = (s.phones || []).map(p => typeof p === 'string' ? { number: p, name: '' } : p); s.email ??= ''; s.address ??= 'Pondicherry'; s.map ??= ''; s.hours ||= []; return d; };
 
   /* ---------- Changes ---------- */
   const flat = d => JSON.stringify(d);
   function changes() {
     const was = JSON.parse(base); let n = 0;
-    for (const k of ['products', 'offers', 'testimonials']) {
+    for (const k of ['products', 'offers', 'testimonials', 'articles']) {
       const a = was[k].map(flat), b = doc[k].map(flat), fresh = b.filter(x => !a.includes(x)).length, gone = a.filter(x => !b.includes(x)).length;
       n += Math.max(fresh, gone) || (a.join() !== b.join() ? 1 : 0);
     }
@@ -100,7 +112,7 @@
   const count = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
   function home() {
     const free = doc.products.filter(p => p.price == null).length, fake = doc.testimonials.filter(r => r.sample).length, bad = problems();
-    const jobs = [['new:products', 'products', 'Add a product', 'Photos, name and price'], ['prices', 'offers', 'Change prices', 'All products on one screen'], ['products', 'products', 'Edit a product', 'Words, photos or order'], ['new:offers', 'offers', 'Add an offer', 'Shown on the home page'], ['new:testimonials', 'testimonials', 'Add a review', 'What a customer told you'], ['shop', 'shop', 'Phone and shop details', 'Numbers, links and About page']];
+    const jobs = [['new:products', 'products', 'Add a product', 'Photos, name and price'], ['prices', 'offers', 'Change prices', 'All products on one screen'], ['products', 'products', 'Edit a product', 'Words, photos or order'], ['new:offers', 'offers', 'Add an offer', 'Shown on the home page'], ['new:testimonials', 'testimonials', 'Add a review', 'What a customer told you'], ['new:articles', 'articles', 'Write an article', 'Helps people find you on Google'], ['shop', 'shop', 'Phone and shop details', 'Numbers, links and About page']];
     const todo = [...bad.map(([k, i, m, st]) => [`data-jump="${k},${i},${st || 0}"`, m, 'Fix']), ...(free ? [['data-go="prices"', `${count(free, 'product has', 'products have')} no price`, 'Add prices']] : []), ...(fake ? [['data-go="testimonials"', `${count(fake, 'review is a sample', 'reviews are samples')}, not from real customers`, 'Replace']] : [])];
     return `<div class="ad-page"><h1>What do you want to do?</h1>
       <ul class="ad-jobs">${jobs.map(([g, i, t, d]) => `<li><button data-go="${g}"><i class="ad-i i-${i}" aria-hidden="true"></i><span><b>${t}</b><small>${d}</small></span></button></li>`).join('')}</ul>
@@ -121,6 +133,7 @@
     if (type === 'text') html = `<input ${d} value="${esc(v)}">`;
     if (type === 'price') html = `<span class="ad-rs">₹<input ${d} inputmode="decimal" placeholder="On request" value="${v ?? ''}"></span>`;
     if (type === 'area') html = `<textarea ${d} rows="5">${esc(v)}</textarea>`;
+    if (type === 'long') html = `<div class="ad-write"><button type="button" class="btn line" data-ins="# ">Heading</button><button type="button" class="btn line" data-ins="- ">List</button></div><textarea ${d} rows="18">${esc(v)}</textarea>`;
     if (type === 'lines') html = `<textarea ${d} rows="${Math.max(4, Math.min(9, (v || []).length + 1))}">${esc((v || []).join('\n'))}</textarea>`;
     if (type === 'pick') html = `<select ${d}>${extra.map(([a, b]) => `<option value="${esc(a)}"${a === (v || '') ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
     if (type === 'stars') html = `<div class="ad-stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" class="${n <= v ? 'on' : ''}" aria-pressed="${n === v}" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`).join('')}</div>`;
@@ -165,7 +178,7 @@
   addEventListener('popstate', () => doc && $('main').classList.contains('open') && closeUp());
   phone.addEventListener('change', () => { if (!doc) return; if (!phone.matches && doc[tab]) at = Math.max(0, at); draw(); });
   function show(k, i = phone.matches ? -1 : 0, st = 0) { tab = k; at = i; step = st; find = ''; arrange = false; cover(i >= 0 && !!doc[k]); draw(); top(); }
-  function add(k) { const x = KINDS[k].blank(); if (k === 'products') x.id = 'new-' + Date.now().toString(36); doc[k].unshift(x); show(k, 0); changed(); $('eh').tabIndex = -1; $('eh').focus({ preventScroll: true }); }
+  function add(k) { const x = KINDS[k].blank(); if (k === 'products' || k === 'articles') x.id = 'new-' + Date.now().toString(36); doc[k].unshift(x); show(k, 0); changed(); $('eh').tabIndex = -1; $('eh').focus({ preventScroll: true }); }
   function finished() {
     if (!changes()) return tab === 'shop' || tab === 'prices' ? show('start') : phone.matches ? leave() : toast('Nothing was changed.');
     const d = box('<h2>Saved on this device</h2><p>Visitors do not see it yet. Preview it first, or publish it now.</p><div class="ad-acts"><button class="btn" id="dpub">Publish</button><button class="btn line" id="dpre">Preview site</button><button class="btn line" data-shut>Keep editing</button></div>');
@@ -193,10 +206,10 @@
     if (tab === 'offers' && k === 'link') edit();
     if (tab === 'testimonials' && k === 'product') { const p = doc.products.find(p => p.id === o.product); if (p) { o.item = p.name; o.image = p.image; edit(); } }
     marks(); look();
-    if (tab !== 'shop') { if ($('eh')) $('eh').textContent = KINDS[tab].title(o) || 'New ' + KINDS[tab].one; if (['name', 'title', 'price', 'text', 'product'].includes(k)) list(); }
+    if (tab !== 'shop') { if ($('eh')) $('eh').textContent = KINDS[tab].title(o) || 'New ' + KINDS[tab].one; if (['name', 'title', 'price', 'text', 'product', 'summary', 'body'].includes(k)) list(); }
     changed();
   });
-  const slug = p => { const s = p.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'product'; let id = s, n = 2; while (doc.products.some(x => x !== p && x.id === id)) id = `${s}-${n++}`; return id; };
+  const slug = (p, list = doc.products, other = 'product') => { const s = (p.name ?? p.title).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').slice(0, 70).replace(/^-|-$/g, '') || other; let id = s, n = 2; while (list.some(x => x !== p && x.id === id)) id = `${s}-${n++}`; return id; };
   const main = p => p.image = p.images[0] || '';
   // A photo is turned the right way up, shrunk and saved as a small file before it goes anywhere
   async function shrink(src, max, q = .85) {
@@ -217,7 +230,7 @@
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.dataset.file) photos([...t.files], t.dataset.file);
-    if (t.id === 'restore' && t.files[0]) t.files[0].text().then(s => { const d = JSON.parse(s); if (!Array.isArray(d.products) || !d.store || !Array.isArray(d.offers) || !Array.isArray(d.testimonials) || !d.categories?.length) throw 0; doc = fill(d); show('start'); changed(); toast('Copy loaded as a draft.'); }).catch(() => toast('That is not a Sirpi copy. Choose a file made with "Download a copy".'));
+    if (t.id === 'restore' && t.files[0]) t.files[0].text().then(s => { const d = JSON.parse(s); if (!Array.isArray(d.products) || !d.store || !Array.isArray(d.offers) || !Array.isArray(d.testimonials) || !d.categories?.length) throw 0; doc = join(fill(d), Array.isArray(d.articles) ? d.articles : doc.articles); show('start'); changed(); toast('Copy loaded as a draft.'); }).catch(() => toast('That is not a Sirpi copy. Choose a file made with "Download a copy".'));
   });
   ['dragover', 'dragleave', 'drop'].forEach(n => document.addEventListener(n, e => {
     const a = e.target.closest?.('.ad-add'); if (n !== 'dragleave') e.preventDefault(); if (!a) return;
@@ -240,6 +253,10 @@
     else if (d.telup) { const l = doc.store.phones, i = +d.telup; [l[i - 1], l[i]] = [l[i], l[i - 1]]; edit(); changed(); $('edit').querySelector(`[data-tel="${i - 1},number"]`).focus(); }
     else if ('addask' in d) { (o.fields ||= []).push({ label: '', hint: '', max: 40 }); edit(); changed(); const q = $('edit').querySelectorAll('[data-ask$=label]'); q[q.length - 1].focus(); }
     else if (d.unask) { o.fields.splice(+d.unask, 1); edit(); changed(); }
+    else if (d.ins) { // puts # or - at the start of the line being written
+      const t = $('edit').querySelector('.ad-write+textarea'), v = t.value, p = t.selectionStart, a = v.lastIndexOf('\n', p - 1) + 1, line = v.slice(a).split('\n')[0], clean = line.replace(/^(#+|-)\s*/, ''), put = line.startsWith(d.ins) ? clean : d.ins + clean;
+      t.setRangeText(put, a, a + line.length, 'end'); t.focus(); t.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     else if (d.act === 'back') leave();
     else if (d.act === 'done') finished();
     else if (d.act === 'arrange') { arrange = !arrange; find = ''; list(); $('list').querySelector('[data-act=arrange]').focus({ preventScroll: true }); }
@@ -252,7 +269,7 @@
   function remove(o) {
     const before = copy(doc), was = at, name = KINDS[tab].title(o) || 'New ' + KINDS[tab].one, t = tab;
     doc[tab].splice(at, 1);
-    if (tab === 'products') doc.testimonials.forEach(r => { if (r.product === o.id) delete r.product; });
+    if (tab === 'products') { doc.testimonials.forEach(r => { if (r.product === o.id) delete r.product; }); doc.articles.forEach(a => { if (a.product === o.id) a.product = ''; }); }
     if (phone.matches) leave(); else { at = Math.min(at, doc[tab].length - 1); step = 0; } draw(); changed();
     const hero = tab === 'products' && ['murugan-statue', 'vivekananda-statue'].includes(o.id) ? ' The home page animation still links to it.' : '';
     toast(`${name} deleted.${hero}`, 'Undo', () => { doc = before; show(t, phone.matches ? -1 : was); changed(); });
@@ -270,10 +287,11 @@
   function ready(d) {
     const c = copy(d);
     c.products.forEach(p => { p.name = p.name.trim(); p.fields = (p.fields || []).filter(f => f.label.trim()); if (p.image !== p.images?.[0] && p.images?.length) p.image = p.images[0]; });
+    c.articles.forEach(a => { ['title', 'summary', 'body', 'alt'].forEach(k => a[k] = (a[k] || '').trim()); });
     const s = c.store; s.phones = s.phones.filter(p => p.number.trim()).map(p => ({ ...p, number: p.number.trim(), name: (p.name || '').trim() })); ['email', 'address', 'map', 'instagram'].forEach(k => s[k] = s[k].trim());
     return c;
   }
-  const problems = () => [...['products', 'offers', 'testimonials'].flatMap(k => doc[k].flatMap((x, i) => KINDS[k].check(x).map(m => [k, i, `${KINDS[k].title(x) || 'New ' + KINDS[k].one} ${m[0]}`, m[1]]))),
+  const problems = () => [...['products', 'offers', 'testimonials', 'articles'].flatMap(k => doc[k].flatMap((x, i) => KINDS[k].check(x).map(m => [k, i, `${KINDS[k].title(x) || 'New ' + KINDS[k].one} ${m[0]}`, m[1]]))),
     ...(!doc.products.length ? [['products', 0, 'Keep at least one product']] : []), ...(!doc.offers.length ? [['offers', 0, 'Keep at least one offer']] : []),
     ...(/^\d{11,15}$/.test(doc.store.whatsapp) ? [] : [['shop', 0, 'The WhatsApp number needs the country code and digits only']]), ...(/^https:\/\/(www\.)?instagram\.com\//.test(doc.store.instagram) ? [] : [['shop', 0, 'The Instagram link should start with https://www.instagram.com/']]),
     ...doc.store.phones.filter(p => p.number.trim() && !/^\+?\d{10,15}$/.test(p.number.replace(/[\s()-]/g, ''))).map(p => ['shop', 0, `The phone number ${p.number} needs 10 to 15 digits`]),
@@ -286,7 +304,8 @@
     return r.json();
   }
   const text = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
-  const liveFile = async branch => text((await gh(`/contents/${FILE}?ref=${branch}`)).content);
+  const repoFile = async (f, branch) => text((await gh(`/contents/${f}?ref=${branch}`)).content);
+  const liveFile = async branch => { const [a, b] = await Promise.all([repoFile(FILE, branch), repoFile(WORDS, branch)]); return flat(join(fill(JSON.parse(a)), JSON.parse(b))); };
   const why = e => e.status === 401 ? 'GitHub did not accept the key. It may have expired. Make a new one and connect again.' : [403, 404].includes(e.status) ? 'This key cannot change the website. Give it "Contents: Read and write" for the website repository.' : [409, 422].includes(e.status) ? 'The website was changed at the same moment. Press Publish again.' : e.status ? `GitHub answered: ${e.message}` : 'GitHub could not be reached. Check the internet connection and try again.';
   function connect(then) {
     const d = box(`<h2>Connect to GitHub</h2><p>Publishing needs a key from the GitHub account that owns the website. You do this once.</p>
@@ -319,15 +338,17 @@
       const heads = [];
       for (const b of BRANCHES) try { heads.push([b, (await gh(`/git/ref/heads/${b}`)).object.sha]); } catch (e) { if (e.status !== 404) throw e; }
       if (!heads.length) throw Object.assign(Error(), { status: 404 });
-      const now = flat(fill(JSON.parse(await liveFile(heads[0][0]))));
+      const now = await liveFile(heads[0][0]);
       if (!force && now !== base) {
         sending = false; $('dlg').close();
-        const d = box(`<h2>The website was changed somewhere else</h2><p>Someone published from another device after you opened this draft. Publishing yours replaces their product, offer, review and shop changes.</p><div class="ad-acts"><button class="btn" id="mine">Publish mine</button><button class="btn line" id="theirs">Use the published one</button><button class="btn line" data-shut>Cancel</button></div>`);
+        const d = box(`<h2>The website was changed somewhere else</h2><p>Someone published from another device after you opened this draft. Publishing yours replaces their changes.</p><div class="ad-acts"><button class="btn" id="mine">Publish mine</button><button class="btn line" id="theirs">Use the published one</button><button class="btn line" data-shut>Cancel</button></div>`);
         d.querySelector('#mine').onclick = () => publish(true); d.querySelector('#theirs').onclick = () => { base = now; doc = JSON.parse(now); d.close(); show('start'); flush(); }; return;
       }
       // New photos become files; the list then points at them
       const out = ready(doc), files = [], done = new Map(), stamp = Date.now().toString(36);
-      out.products.forEach(p => { if (/^new-/.test(p.id)) { const was = p.id; p.id = ''; p.id = slugIn(out, p); out.testimonials.forEach(r => { if (r.product === was) r.product = p.id; }); } });
+      out.products.forEach(p => { if (/^new-/.test(p.id)) { const was = p.id; p.id = ''; p.id = slugIn(out, p); out.testimonials.forEach(r => { if (r.product === was) r.product = p.id; }); out.articles.forEach(a => { if (a.product === was) a.product = p.id; }); } });
+      const before = JSON.parse(now).articles;
+      out.articles.forEach(a => { if (/^new-/.test(a.id)) { a.id = ''; a.id = slug(a, out.articles, 'article'); } else { const old = before.find(b => b.id === a.id); if (old && flat(old) !== flat(a)) a.updated = today(); } });
       const add = async (path, url) => files.push({ path, mode: '100644', type: 'blob', sha: (await gh('/git/blobs', { content: url.split(',')[1], encoding: 'base64' })).sha });
       const swap = async (u, name) => {
         if (!u?.startsWith('data:image/')) return u; if (done.has(u)) return done.get(u);
@@ -338,15 +359,20 @@
       for (const p of out.products) { const l = []; for (const u of p.images || []) l.push(await swap(u, p.id)); p.images = l; p.image = l[0] || await swap(p.image, p.id); }
       for (const o of out.offers) if (o.image) o.image = await swap(o.image, 'offer');
       for (const r of out.testimonials) r.image = await swap(r.image, 'review');
+      for (const a of out.articles) if (a.image) a.image = await swap(a.image, 'article');
       say('Saving the changes');
-      const body = JSON.stringify(out, null, 2) + '\n';
+      const articles = out.articles, words = JSON.stringify(articles, null, 2) + '\n'; delete out.articles;
+      const body = JSON.stringify(out, null, 2) + '\n', page = (path, content) => files.push({ path, mode: '100644', type: 'blob', content });
+      // Every article becomes a real page, so Google can read it
+      page(WORDS, words); Object.entries(ArticlePage.pages(articles, out, await repoFile('articles.html', heads[0][0]))).forEach(([f, t]) => page(f, t));
+      before.filter(b => !articles.some(a => a.id === b.id)).forEach(b => files.push({ path: ArticlePage.url(b), mode: '100644', type: 'blob', sha: null }));
       for (const [b, sha] of heads) {
         const c = await gh('/git/commits/' + sha), tree = await gh('/git/trees', { base_tree: c.tree.sha, tree: [...files, { path: FILE, mode: '100644', type: 'blob', content: body }] });
-        const next = await gh('/git/commits', { message: 'Update products from the admin panel', tree: tree.sha, parents: [sha] });
+        const next = await gh('/git/commits', { message: 'Update the website from the admin panel', tree: tree.sha, parents: [sha] });
         await gh('/git/refs/heads/' + b, { sha: next.sha }, 'PATCH');
       }
       // Photos stay visible here even before the website has finished updating
-      doc = fill(JSON.parse(body)); base = flat(doc); at = Math.min(at, 0); if (at < 0 || !doc[tab]) cover(false); await drop('draft'); await keep('sent', { doc: base, when: Date.now() }); draw();
+      doc = join(fill(JSON.parse(body)), JSON.parse(words)); base = flat(doc); at = Math.min(at, 0); if (at < 0 || !doc[tab]) cover(false); await drop('draft'); await keep('sent', { doc: base, when: Date.now() }); draw();
       box('<h2>Published</h2><p>The website updates in a minute or two. New photos may look empty here until then.</p><div class="ad-acts"><button class="btn" data-shut>Done</button></div>');
     } catch (e) {
       console.error(e); const d = box(`<h2>That did not publish</h2><p>${esc(why(e))}</p><p>Your changes are safe in this browser.</p><div class="ad-acts"><button class="btn" data-shut>Close</button>${[401, 403, 404].includes(e.status) ? '<button class="btn line" id="again">Connect again</button>' : ''}</div>`);
@@ -361,12 +387,13 @@
   (async () => {
     let live;
     try { live = !local && key.get() ? await liveFile('main') : null; } catch { live = null; }
-    try { live ||= await (await fetch(FILE, { cache: 'no-store' })).text(); live = flat(fill(JSON.parse(live))); }
+    try { if (!live) { const [a, b] = await Promise.all([FILE, WORDS].map(async f => (await fetch(f, { cache: 'no-store' })).json())); live = flat(join(fill(a), b)); } }
     catch { $('state').textContent = 'The product list did not load. Refresh the page.'; return; }
     const draft = await load('draft').catch(() => null), sent = await load('sent').catch(() => null);
     // The website needs a minute after publishing, so for a while the published copy kept here is newer
     if (!local && sent && Date.now() - sent.when < 6e5) live = sent.doc;
     base = draft ? draft.base : live; doc = draft ? fill(draft.doc) : JSON.parse(live);
+    if (!doc.articles) { const l = JSON.parse(live).articles; join(doc, l); base = flat(join(JSON.parse(base), copy(l))); } // a draft from before articles existed
     history.replaceState(null, ''); if (phone.matches) at = -1;
     draw(); if (draft && changes()) toast('Your unfinished draft is back.');
   })();
