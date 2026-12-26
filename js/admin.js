@@ -58,7 +58,7 @@
       name: 'Articles', one: 'article', title: a => a.title, sub: a => a.summary, pic: a => a.image,
       blank: () => ({ id: '', title: '', summary: '', image: '', alt: '', product: '', date: today(), body: '' }),
       fields: () => [['title', 'Title', 'text', 'Write it the way a customer would search. For example: How much does a 3D printed statue cost?', 0], ['summary', 'Short summary', 'area', 'One or two sentences, up to 160 letters. Google often shows this under the title.', 0], ['image', 'Photo', 'pic', '', 0], ['alt', 'What the photo shows', 'text', 'For example: A white 3D printed statue. This helps people who cannot see it, and Google.', 0],
-        ['body', 'Article', 'long', 'Leave an empty line between paragraphs. Start a line with # for a heading, or with - for a list.', 1], ['product', 'Product shown at the end', 'pick', [['', 'None'], ...doc.products.map(p => [p.id, p.name])], 2]],
+        ['body', 'Article', 'long', 'Leave an empty line between paragraphs. Start a line with # for a heading, or with - for a list. A heading that ends with ? is also shown under Quick answers on the articles page.', 1], ['product', 'Product shown at the end', 'pick', [['', 'None'], ...doc.products.map(p => [p.id, p.name])], 2]],
       check: a => [!a.title.trim() && ['needs a title', 0], !a.summary.trim() && ['needs a short summary', 0], !a.image && ['needs a photo', 0], !a.body.trim() && ['needs the article text', 1]].filter(Boolean)
     },
     shop: { name: 'Shop', steps: ['Contact', 'Moving strip', 'About page', 'Backup'], need: ['whatsapp', 'instagram'] }

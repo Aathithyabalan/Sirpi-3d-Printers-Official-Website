@@ -28,11 +28,21 @@ const ArticlePage = (() => {
     flush(); return { html, heads };
   }
 
-  const art = a => a.art ? `<img class="cut" src="${esc(a.art)}" alt="" loading="lazy">` : a.image ? `<img class="pic" src="${esc(a.image)}" alt="" loading="lazy">` : '';
-  const band = (a, link, tag = 'h2') => `<li><a href="${esc(link(a))}"><span><${tag}>${esc(a.title)}</${tag}><small>${esc(a.summary)}</small><em>${minutes(a)} min read</em></span><i aria-hidden="true">${art(a)}</i></a></li>`;
-  const listMain = (all, link = url) => `<section class="gu-top"><h1>3D printing articles</h1><p>Prices, materials, sizes and ideas, so you know what to ask for before you order.</p></section>
-  <ul class="gu-list">${all.map(a => band(a, link)).join('')}</ul>
+  const art = a => a.art ? `<img class="cut" src="${esc(a.art)}" alt="">` : a.image ? `<img class="pic" src="${esc(a.image)}" alt="" loading="lazy">` : '';
+  const band = (a, link, tag = 'h2') => {
+    const here = link(a), parts = tag === 'h2' ? body(a.body).heads.slice(0, 3) : [];
+    return `<li><i class="gu-disc" aria-hidden="true"><span>${art(a)}</span></i><div><${tag}><a href="${esc(here)}">${esc(a.title)}</a></${tag}><p>${esc(a.summary)}</p>${parts.length ? `<ul class="gu-in" aria-label="Inside this article">${parts.map(([id, t]) => `<li><a href="${esc(here)}#${esc(id)}">${esc(t)}</a></li>`).join('')}</ul>` : ''}<small>${minutes(a)} min read, <time datetime="${esc(a.updated || a.date)}">${day(a.updated || a.date)}</time></small></div></li>`;
+  };
+  // A heading that ends with "?" and the paragraph below it also become a quick answer on the articles page, two from each article
+  const answers = (all, link) => all.flatMap(a => [...body(a.body).html.matchAll(/<h2 id="([^"]+)">((?:(?!<\/h2>).)+\?)<\/h2><p>(.*?)<\/p>/g)].slice(0, 2).map(([, id, q, text]) => `<details><summary>${q}</summary><p>${text}</p><a href="${esc(link(a))}#${id}">Read the article</a></details>`)).join('');
+  const spool = '<svg class="gu-spool" viewBox="0 0 200 230" aria-hidden="true"><path d="M44 26h112v178H44z" fill="#2142d6"/><path d="M44 40h112M44 56h112M44 72h112M44 88h112M44 104h112M44 120h112M44 136h112M44 152h112M44 168h112M44 184h112" stroke="#5f7bf0" stroke-width="5"/><path d="M44 26h22v178H44z" fill="#fff" opacity=".16"/><rect x="18" y="8" width="164" height="22" rx="8" fill="#0a1020"/><rect x="18" y="200" width="164" height="22" rx="8" fill="#0a1020"/><path d="M30 14h60M30 206h60" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/></svg>';
+  function listMain(all, link = url) {
+    const quick = answers(all, link);
+    return `<div class="gu-main"><section class="gu-top"><div><h1>3D printing articles</h1><p>Prices, materials, sizes and ideas, so you know what to ask for before you order.</p></div>${spool}</section>
+  <ul class="gu-list">${all.map(a => band(a, link)).join('')}</ul></div>
+  ${quick ? `<section class="gu-quick"><h2>Quick answers</h2><div>${quick}</div></section>` : ''}
   <section class="ab-end"><h2>Question not answered here?</h2><a class="btn white" data-wa="Hi Sirpi, I have a question about 3D printing." href="#">Ask on WhatsApp</a></section>`;
+  }
 
   function articleMain(a, all, products, link = url, here = url(a)) {
     const b = body(a.body), p = products.find(p => p.id === a.product), i = all.findIndex(x => x.id === a.id), next = [1, 2].map(n => all[(i + n) % all.length]).filter((x, n, l) => x && x.id !== a.id && l.indexOf(x) === n);

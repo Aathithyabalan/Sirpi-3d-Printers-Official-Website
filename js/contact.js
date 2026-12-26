@@ -30,7 +30,7 @@
   pen.setAttribute('aria-hidden', 'true'); steps[0].before(pen);
   const stand = () => { pen.style.transform = `translateY(${here.offsetTop}px)`; };
   function show() {
-    $('ctOut').textContent = lines().join('\n'); $('ctOut').parentElement.scrollTop = 9999; // a long message stays in view on the phone
+    $('ctOut').textContent = lines().join('\n'); document.querySelector('.ct-chat').scrollTop = 9999; // a long message stays in view on the phone
     if (tried && val('ctText')) $('ctErr').textContent = '';
     [true, !!val('ctName'), !!val('ctText'), !!due()].forEach((on, i) => steps[i].classList.toggle('ok', on));
     [...$('ctTap').children].forEach(b => b.setAttribute('aria-pressed', has(b.textContent)));
@@ -41,10 +41,10 @@
 
   // The chosen piece prints itself on the little bed
   function print() {
-    const im = $('ctPic'), l = $('ctLine'); im.src = picks[what][1]; if (calm) return;
-    const o = { duration: 1300, easing: 'linear' };
+    const im = $('ctPic'), l = $('ctLine'); im.src = picks[what][1]; im.classList.toggle('full', /^assets\/products\//.test(picks[what][1]) && !/-cut/.test(picks[what][1])); if (calm) return;
+    const o = { duration: 1300, easing: 'linear' }, up = `translateY(${-im.offsetHeight}px)`;
     im.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], o);
-    l.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-112px)', opacity: 1, offset: .97 }, { transform: 'translateY(-112px)', opacity: 0 }], o);
+    l.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: up, opacity: 1, offset: .97 }, { transform: up, opacity: 0 }], o);
   }
   $('ctForm').addEventListener('input', show);
   $('ctPick').addEventListener('change', e => { what = +e.target.value; taps(); print(); show(); });
@@ -55,6 +55,7 @@
     if (!val('ctText')) { $('ctErr').textContent = 'Add a line about the piece, or tap one of the quick answers.'; $('ctText').focus(); return; }
     open(waLink(lines().join('\n')), '_blank', 'noopener');
   });
+  { const n = new Date(), t = `${n.getHours() % 12 || 12}:${String(n.getMinutes()).padStart(2, '0')}`; document.querySelectorAll('[data-now]').forEach(e => e.textContent = t + (e.closest('.ct-chat') ? n.getHours() < 12 ? ' am' : ' pm' : '')); }
   taps(); show(); print();
 
   /* The shop's details. A number that is on WhatsApp gets a chat button, and anything left empty in the admin page is not shown */
@@ -71,7 +72,7 @@
     }).join('');
     const map = s.map || (/[\d,]/.test(s.address || '') ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Sirpi 3D Printers, ' + s.address)}` : '');
     const tile = (name, text, link, go) => text ? `<${link ? `a href="${esc(link)}"${/^http/.test(link) ? ' target="_blank" rel="noopener"' : ''}` : 'div'}><small>${name}</small><b>${text}</b>${link ? `<span>${go}</span>` : ''}</${link ? 'a' : 'div'}>` : '';
-    $('cwMore').innerHTML = `<a class="cw-ig" href="${esc(s.instagram)}" target="_blank" rel="noopener"><img src="assets/ui/insta.webp?2" alt="" width="96" height="96"><div><small>Instagram</small><b>@${esc(handle(s.instagram))}</b></div><span>Visit our Instagram<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a>` + tile('Email', esc(s.email), s.email && 'mailto:' + s.email, 'Write to us')
+    $('cwMore').innerHTML = `<a class="cw-ig" href="${esc(s.instagram)}" target="_blank" rel="noopener"><img src="assets/ui/insta.webp?2" alt="" width="96" height="96"><div><small>Instagram</small><b>@${esc(handle(s.instagram))}</b></div><span>Visit<em>our Instagram</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a>` + tile('Email', esc(s.email), s.email && 'mailto:' + s.email, 'Write to us')
       + tile('We are in', esc(s.address), map, 'Open the map') + tile('Open', (s.hours || []).map(esc).join('<br>'));
     if (!calm) new IntersectionObserver(([e], o) => {
       if (!e.isIntersecting) return; o.disconnect();
